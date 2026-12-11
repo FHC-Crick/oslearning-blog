@@ -2,7 +2,7 @@
 
 为了能够在内核运行时捕捉所有异常，首先我们为内核实现一个双重故障（Double Fault）处理函数。在CPU硬件上未被处理的异常会被转发到这里，我们的任务就是接住所有未经处理的异常然后将系统panic掉。
 
-## 什么是三重故障（TF）
+## 双重故障和三重故障
 
 首先我们从双重故障（Double Fault，DF）说起：DF故障是CPU在处理异常的时候，又遇到了 **不可恢复的** 异常引起的。
 
@@ -171,3 +171,37 @@ pub extern "C" fn main() {
 预期结果：程序会因为触发DF而panic。如果没有panic，试试把 `recursive_sum` 的参数调大一点：）
 
 （施工中：在这里放运行结果截图）
+
+## （不太优雅的）退出QEMU
+
+我们的内核总是无休止地运行，即使是panic了以后也是就挂在那里不动。有没有什么可以关机的方法呢？答案是有的，我们可以通过ACPI电源管理接口来实现关机。但我们还得写一遍ACPI的驱动，对目前而言还是太麻烦了（。
+
+但我们已经知道了三重故障会导致强制重启。为了调试方便，我们可以手动触发一个三重故障，然后利用QEMU的 `-no-reboot` 参数在重启时退出QEMU。
+
+把runner的最后一行改成这样，就只是加个一个 `-no-reboot` 参数而已。
+
+```sh
+# -no-reboot: exit on triple fault instead of looping through the BIOS reset.
+exec qemu-system-x86_64 -m 512 -serial mon:stdio -vga std -no-reboot \
+    -drive file="$img",format=raw,if=ide "$@"
+```
+
+
+现在问题就变成了：我们在已经有DF Handler的情况下如何触发三重故障。答案很简单——只需要在IDT中，把DF Handler给抹掉即可。但为了方便，我们也可以加载一个完全无效的IDT，这样在panic时，我们随便触发一个异常就能导致三重故障重启。
+
+在下面的代码中，我们加载了一个全 `0` 的IDT，然后触发一个断点异常。现在我们的IDT已经被抹掉了，无论触发什么异常，最终都会三重故障。
+```rust
+#[panic_handler]
+fn panic_handler(info: &core::panic::PanicInfo) -> ! {
+    println!("{}", info);
+
+    let null_idt = [0u8; 10];
+    unsafe {
+        core::arch::asm!("lidt [{}]", "int3", in(reg) &null_idt, options(noreturn));
+    }
+}
+
+```
+
+试试！预期结果：panic时，连图形窗口还没来得及显示QEMU就退出了。但我们还能在终端中看到panic信息。
+

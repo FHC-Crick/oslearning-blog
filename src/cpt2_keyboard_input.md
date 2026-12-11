@@ -65,9 +65,10 @@ pic8259 = "0.11.0"
 > 不屏蔽其他中断会怎样呢？
 > 
 > 如果不屏蔽其他中断，那么当打开中断的那一刻，你就会发现内核因为Double Fault而立刻panic了。
-> 为什么会这样呢，因为当我们在GRUB里面的时候，被初始化的外设不只是键盘，还有定时器等等（不然怎么会看到GRUB有个启动的倒计时呢：）。
 > 
-> 我们现在除了键盘以外什么外部中断都没有配置，但是定时器在GRUB里面是默认启用的。CPU找不到定时器中断处理程序，然后……你懂的：）
+> 为什么会这样呢，因为当我们在BIOS里面的时候，被初始化的外设不只是键盘，还有定时器等等外设，BIOS也要用它们与外设进行通信的。
+> 
+> 我们现在除了键盘以外什么外部中断都没有配置，但是定时器在BIOS里面是默认启用的。CPU找不到定时器中断处理程序，然后……你懂的：）
 
 
 ```rust
@@ -326,3 +327,7 @@ pub extern "C" fn main() {
 试一试！尝试在键盘上输入一些什么东西：
 
 ![](https://2584734483-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FX2mP6uFravWIfShAZR7k%2Fuploads%2FFGGuzy9Sei8oK9XeIJMk%2Foutput.gif?alt=media&token=4af4b68d-b9f1-48cf-808b-b4b199d911c2)
+
+# 完善VGA显示
+
+（施工中）
