@@ -1,0 +1,4 @@
+book
+.DS_Store
+# Obsidian Local REST API stores an API key and a TLS private key.
+.obsidian/plugins/obsidian-local-rest-api/data.json

@@ -1,0 +1,17 @@
+{
+  "spellcheck": false,
+  "alwaysUpdateLinks": true,
+  "attachmentFolderPath": "./assets",
+  "newLinkFormat": "relative",
+  "readableLineLength": false,
+  "pdfExportSettings": {
+    "includeName": true,
+    "pageSize": "Letter",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 100
+  },
+  "promptDelete": false,
+  "strictLineBreaks": true,
+  "useMarkdownLinks": true
+}

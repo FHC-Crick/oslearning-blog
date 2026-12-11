@@ -1,0 +1,8 @@
+[book]
+title = "克里克的操作系统学习笔记（Mdbook版）"
+authors = ["fhc-crick"]
+language = "zh-CN"
+
+
+[output.html]
+additional-css = ["theme/lxgw-wenkai.css", "theme/custom.css"]

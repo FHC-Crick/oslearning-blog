@@ -1,0 +1,10 @@
+{
+  "baseFontSizeAction": true,
+  "textFontFamily": "Droid Sans,LXGW WenKai",
+  "baseFontSize": 19,
+  "cssTheme": "mono black (monochrome, charcoal)",
+  "interfaceFontFamily": "LXGW WenKai",
+  "monospaceFontFamily": "Sarasa Fixed SC",
+  "theme": "system",
+  "showRibbon": true
+}

@@ -1,0 +1,223 @@
+{
+  "main": {
+    "id": "10cf8833e3d71a4d",
+    "type": "split",
+    "children": [
+      {
+        "id": "6c7b5c0aa71e8cee",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c7e93edfb6844996",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "src/cpt2_keyboard_input.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "cpt2_keyboard_input"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "8126b434dc005c1d",
+    "type": "split",
+    "children": [
+      {
+        "id": "251468bbc193d67e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7d50c7f57170b5dd",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "a59b669ee21d9c2f",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "43c9e5b62e9d2d10",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 249.5
+  },
+  "right": {
+    "id": "5bad98789cd9c0f6",
+    "type": "split",
+    "children": [
+      {
+        "id": "0f5fc8c5d797b7cb",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4d20fcc414dc4069",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "2-SVM.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "2-SVM 的反向链接列表"
+            }
+          },
+          {
+            "id": "632038db7c33c3e9",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "094fef71c321bf04",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "b083c8bbb4f68704",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "src/SUMMARY.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "大纲"
+            }
+          }
+        ],
+        "currentTab": 3
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "c7e93edfb6844996",
+  "lastOpenFiles": [
+    "book/searchindex-23fc0339.js",
+    "book/searchindex-749414c4.js",
+    "book/searchindex-6e892589.js",
+    "book/searchindex-d5cd7860.js",
+    "book/searchindex-d0bf21c4.js",
+    "book/searchindex-5e7b3ae6.js",
+    "book/searchindex-e7cfb641.js",
+    "book/searchindex-b951c25f.js",
+    "src/cpt2_vga_display.md",
+    "book/searchindex-86cfc68d.js",
+    "book/searchindex-54a5b446.js",
+    "book/searchindex-363902bc.js",
+    "src/cpt2_interrupt_system.md",
+    "src/cpt2_double_fault.md",
+    "src/cpt1_mbr.md",
+    "src/cpt3_memory_info.md",
+    "src/cpt2_keyboard_input.md",
+    "src/cpt3_double_fault.md",
+    "src/SUMMARY.md",
+    "src/under_construction.md",
+    "src/cpt1_load_rust_kernel.md",
+    "src/cpt1_bootloader.md",
+    "book/assets/cpt1_bootloader/file-20261210225115230.png",
+    "src/assets/cpt1_bootloader/file-20261210225115230.png",
+    "book/assets/cpt1_bootloader/file-20261210225046311.png",
+    "src/assets/cpt1_bootloader/file-20261210225046311.png",
+    "book/assets/cpt1_bootloader/file-20261210224938336.png",
+    "src/assets/cpt1_bootloader/file-20261210224938336.png",
+    "src/cpt1_freestanding_exec.md",
+    "src/cpt1_go_to_64bit_mode.md",
+    "book/assets/cpt1_mbr/file-20261210223226452.png",
+    "src/assets/cpt1_mbr/file-20261210223226452.png",
+    "book/assets/cpt1_mbr/file-20261210223049677.png",
+    "src/assets/cpt1_mbr/file-20261210223049677.png",
+    "OSLearning/1. 串口输入输出.md",
+    "OSLearning/0. 独立可执行程序与最小内核.md",
+    "OSLearning/README.md",
+    "OSLearning/5. 任务管理.md",
+    "OSLearning/4. 内存管理（II）.md",
+    "OSLearning/8. 文件系统.md",
+    "OSLearning/6. 任务通信与同步.md",
+    "OSLearning/7. 简易设备驱动.md",
+    "OSLearning/2. 陷阱、中断与异常处理.md",
+    "OSLearning/3. 内存管理（I）.md",
+    "OSLearning/9. 完善虚拟内存.md",
+    "OSLearning/11. 人机交互与简易shell.md"
+  ]
+}
