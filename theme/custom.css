@@ -29,3 +29,31 @@ body {
 :root {
     --mono-font: "Iosevka", "Sarasa Term SC", "Sarasa Mono SC", Consolas, "Ubuntu Mono", Menlo, monospace;
 }
+
+/* mdbook injects the current-page TOC (.on-this-page) into the left sidebar.
+   On wide screens, pin it to the right instead. Narrow screens keep the
+   sidebar behavior.
+   shortcut: it is still a DOM child of the sidebar, so hiding the sidebar
+   hides this rail too; upgrade by relocating the node via additional-js. */
+@media only screen and (min-width: 1400px) {
+    #mdbook-sidebar .on-this-page {
+        position: fixed;
+        top: calc(var(--menu-bar-height) + 1rem);
+        right: 1.5rem;
+        width: 200px;
+        max-height: calc(100vh - var(--menu-bar-height) - 2rem);
+        overflow-y: auto;
+        margin: 0;
+        padding: 0.5rem 0.75rem;
+        border-inline-start: 3px solid var(--sidebar-header-border-color);
+        background-color: var(--bg);
+        color: var(--fg);
+        font-size: 0.8em;
+        z-index: 90;
+    }
+
+    /* Reserve the rail's width so it never overlaps the text column. */
+    body:has(.on-this-page) .content {
+        padding-inline-end: 224px;
+    }
+}

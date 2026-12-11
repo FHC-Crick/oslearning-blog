@@ -6,3 +6,4 @@ language = "zh-CN"
 
 [output.html]
 additional-css = ["theme/lxgw-wenkai.css", "theme/custom.css"]
+git-repository-url = "https://github.com/FHC-Crick/oslearning-blog"

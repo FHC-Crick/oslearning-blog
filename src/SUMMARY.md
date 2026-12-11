@@ -1,6 +1,8 @@
 # Summary
 
 
+[介绍](./intro.md)
+
 - [环境配置与 x86_64 初探]()
     - [独立式可执行程序](./cpt1_freestanding_exec.md)
     - [计算机的启动过程](./cpt1_mbr.md)
