@@ -17,3 +17,6 @@
     - [中断与键盘输入](./cpt2_keyboard_input.md)
 - [内存管理]()
     - [获取系统内存容量](./cpt3_memory_info.md)
+    - [物理页帧分配](./cpt3_phys_frame_alloc.md)
+    - [内核堆与`kmalloc`](./cpt3_heap_and_kmalloc.md)
+    - [虚拟内存池与 `vmalloc`](./cpt3_virt_pool_and_vmalloc.md)

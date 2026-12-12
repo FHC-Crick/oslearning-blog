@@ -249,13 +249,13 @@ pub extern "C" fn main() {
 
 现在应该可以了。我们按几下键盘上的 `A` 键看看。键盘在按键按下和松开的时候都会发送一个扫描码（至于为什么，这个后面再说）。
 
-![](https://2584734483-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FX2mP6uFravWIfShAZR7k%2Fuploads%2FIk4SqZbQ3xlVij1oC9hh%2F%E5%BD%95%E5%B1%8F%202026-12-05%2019-14-08.gif?alt=media&token=3ce4712c-3f02-4cca-942d-24d39e10f026)
+![](assets/cpt2_keyboard_input/keyboard-demo.gif)
 
 ## 解析键盘扫描码
 
 我们都知道在世界的不同地方，键盘的布局一般都不同。比如，中文的键盘一般是采用美式键盘布局，而在其他地方（比如日本）就和美式键盘不一样了：比如说，在下面的图中，我们可以看到：在数字键2的上方不是 `@` 而是 `"` 。
 
-![](https://2584734483-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FX2mP6uFravWIfShAZR7k%2Fuploads%2FIVelTfC9xefhmO3xdg69%2F%E5%9B%BE%E7%89%87.png?alt=media&token=1c50fd43-8a99-4e19-9177-397266e9b373)
+![](assets/cpt2_keyboard_input/jis-keyboard-layout.png)
 
 日本JIS键盘布局。图片来源：[https://toolbase.cc/zh/hardware/standards/keyboard](https://toolbase.cc/zh/hardware/standards/keyboard)
 
@@ -326,7 +326,7 @@ pub extern "C" fn main() {
 
 试一试！尝试在键盘上输入一些什么东西：
 
-![](https://2584734483-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FX2mP6uFravWIfShAZR7k%2Fuploads%2FFGGuzy9Sei8oK9XeIJMk%2Foutput.gif?alt=media&token=4af4b68d-b9f1-48cf-808b-b4b199d911c2)
+![](assets/cpt2_keyboard_input/keyboard-typing-demo.gif)
 
 # 完善VGA显示
 

@@ -24,9 +24,75 @@
 
 防止三重故障的方法很简单：我们只需要妥善处理好双重故障，不要让它触发“异常连锁反应”就可以了。
 
+## Double Fault Handler
+
+说干就干！我们在上一篇文章的中断描述符表 IDT 里直接注册一个DF异常的处理函数看看：
+
+DF异常是一个带错误码的异常。在x86_64中，它的错误码恒为0，所以我们就不输出它了。
+
+但与其他异常不同的是，x86_64不允许从DF异常中返回，所以我们应该在输出关键信息后把系统panic掉。
+
+```rust
+// src/traps/mod.rs
+static IDT: LazyLock<InterruptDescriptorTable> = LazyLock::new(|| {
+    let mut idt = InterruptDescriptorTable::new();
+    idt.breakpoint.set_handler_fn(exceptions::on_breakpoint);
+    idt.double_fault.set_handler_fn(exceptions::on_double_fault);
+    idt
+});
+```
+
+```rust
+// src/traps/exceptions.rs
+pub extern "x86-interrupt" fn on_double_fault(frame: InterruptStackFrame, _err_code: u64) -> ! {
+    println!("double fault");
+    println!("frame: {frame:#?}");
+    panic!("double fault occurred, giving up.");
+}
+```
+
+最后，我们在主函数里面触发一个分页错误看看（随便加在哪里）：我们目前没有它的处理函数，因此会触发DF异常：
+
+```rust
+pub extern "C" fn main() {
+	// ...
+	unsafe {
+        (67 as *const u8).read_volatile();
+    }
+    // ...
+}
+```
+
+运行，它应该出现 分页错误（PF）→ Double Fault，而不是陷入无尽重启循环，在我们的DF异常里面panic掉了。
+
+```
+double fault
+frame: InterruptStackFrame {
+    instruction_pointer: VirtAddr(
+        0xffff80000010d913,
+    ),
+    code_segment: SegmentSelector {
+        index: 1,
+        rpl: Ring0,
+    },
+    cpu_flags: RFlags(
+        SIGN_FLAG | PARITY_FLAG | 0x2,
+    ),
+    stack_pointer: VirtAddr(
+        0xffff800100010f90,
+    ),
+    stack_segment: SegmentSelector {
+        index: 2,
+        rpl: Ring0,
+    },
+}
+panicked at src/traps/exceptions.rs:13:5:
+double fault occurred, giving up.
+```
+
 ## 妥善处理DF异常，防止三重故障
 
-为了测试我们的内核能否妥善处理双重故障，我们将使用最典型、最容易实现测试以及调试时最难排查的内核栈溢出作为测试吧：）
+这就完了吗？Nope。我们现在已经能拦住大多数的异常了，但这还不够。[比如说，在内核栈溢出的时候](https://os.phil-opp.com/zh-CN/double-fault-exceptions/#nei-he-zhan-yi-chu)：
 
 我们在启动代码中为内核栈设置了一个保护页，这个保护页未映射到物理内存，因此栈溢出时会访问到保护页，从而产生异常。
 
@@ -43,7 +109,9 @@
         -> triple fault 💥
 ```
 
-为了解决这个问题，x86_64允许我们在异常处理函数中使用独立的异常栈，只需要使用一个叫做 “任务状态段（TSS）” 的结构即可。
+也就是说，在内核栈溢出的时候，CPU一直尝试访问一个无效的内存地址，连Double Fault Handler都进不去！但是中断保存上下文到栈上的逻辑是内置在CPU的，我们改变不了它。
+
+但好消息：为了解决这个问题，x86_64允许我们在异常处理函数中使用独立的异常栈，只需要使用一个叫做 “任务状态段（TSS）” 的结构即可。
 
 ### 任务状态段 TSS
 
@@ -114,13 +182,7 @@ static GDT: LazyLock<(GlobalDescriptorTable, [SegmentSelector; 3])> = LazyLock::
 
 ### 处理DF异常
 
-最后终于可以在Rust中，向IST注册DF异常的处理函数了。
-
-DF异常是一个带错误码的异常。在x86_64中，它的错误码恒为0，所以我们就不输出它了。
-
-但与其他异常不同的是，x86_64不允许从DF异常中返回，所以我们应该在输出关键信息后把系统panic掉。
-
-同时设置IST索引，让DF异常能够使用我们预定义的栈。
+最后终于可以在Rust中，向IST注册DF异常的栈了。在IDT中，我们设置IST索引，让DF异常能够使用我们预定义的栈。
 
 ```rust
 static IDT: LazyLock<InterruptDescriptorTable> = LazyLock::new(|| {
@@ -135,14 +197,6 @@ static IDT: LazyLock<InterruptDescriptorTable> = LazyLock::new(|| {
 });
 ```
 
-```rust
-// src/traps/exceptions.rs
-pub extern "x86-interrupt" fn on_double_fault(frame: InterruptStackFrame, _err_code: u64) -> ! {
-    println!("double fault");
-    println!("frame: {frame:#?}");
-    panic!("double fault occurred, giving up.");
-}
-```
 
 ## 验证DF异常处理
 

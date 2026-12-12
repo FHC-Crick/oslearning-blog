@@ -137,7 +137,7 @@ pub extern "C" fn main() {
 
 因为“字”不是ASCII可打印的，因此它会显示一个黑框框作为占位符：
 
-![](https://2584734483-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FX2mP6uFravWIfShAZR7k%2Fuploads%2FdfWeIYasyYbFTwQxGJmE%2F%E5%9B%BE%E7%89%87.png?alt=media&token=386d4557-6cb4-4e1b-8a5b-45d8d792e189)
+![](assets/cpt2_vga_display/vga-placeholder.png)
 
 ## 实现光标移动
 
@@ -241,7 +241,7 @@ fn scroll() {
 
 ## 初始化显示屏
 
-我们的启动代码实际上在VGA有输出的（就是 \(^o^)/ 那个颜文字）。为了不让输出之间“相互打架”，我们实现一个初始化VGA显示器的函数：清空整个屏幕，将光标移到左上角。
+我们的启动代码实际上在VGA有输出的（就是 \\(^o^)/ 那个颜文字）。为了不让输出之间“相互打架”，我们实现一个初始化VGA显示器的函数：清空整个屏幕，将光标移到左上角。
 
 ```rust
 /// Move cursor to (0, 0) and flush screen to all black.
@@ -289,4 +289,4 @@ impl Printer {
 
 试一试！现在 `main` 函数里面的 `Hello world is back` 等等什么信息应该也能在屏幕上正常显示了：
 
-![](https://2584734483-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FX2mP6uFravWIfShAZR7k%2Fuploads%2Fae855k660S1uUL9X3r7F%2F%E5%9B%BE%E7%89%87.png?alt=media&token=aa976e87-7e6b-472e-8cf0-c99b2003b35a)
+![](assets/cpt2_vga_display/vga-hello-world.png)
