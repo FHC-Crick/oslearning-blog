@@ -205,9 +205,7 @@ warning: avoid using `.intel_syntax`, Intel syntax is the default
 > 这是因为GNU as默认采用的是AT\&T语法，Rust的汇编器默认用的是Intel语法。消除这个警告很简单，把启动代码的 `.intel_syntax noprefix` 这句话删掉即可。
 
 
-## 运行新的内核
-
-### 添加 cargo runner
+## 添加cargo runner，运行新的内核
 
 每一次编译、运行都要重新跑一大堆代码，未免也太复杂了。但好在cargo允许我们自定义 `cargo run` 的时候应该跑什么代码。
 
@@ -308,6 +306,10 @@ Entering `start_rust_kernel()` ...
 Hello world is back!
 Entering Rust and return successfully, halting.
 ```
+
+现在我们就可以用 `cargo build` 自动编译出内核、`cargo run` 自动运行QEMU了。
+
+`Makefile` 已经完成了它的使命，我们可以安全地删除它了。
 
 ## 那么下一步是？
 

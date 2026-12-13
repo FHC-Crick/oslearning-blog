@@ -256,15 +256,16 @@ pub fn init() {
 }
 ```
 
-最后在 `start_rust_kernel` 里调用这个初始化函数：
+最后在 `main` 里调用这个初始化函数：
 
 ```rust
 // src/main.rs
 use crate::dev::display::vga;
+
 #[unsafe(no_mangle)]
-pub extern "C" fn start_rust_kernel(mbi_magic: u32, mbi_base: u64) {
+pub extern "C" fn main() {
     vga::init();
-    main();
+    println!("Hello world is back!");
 }
 ```
 

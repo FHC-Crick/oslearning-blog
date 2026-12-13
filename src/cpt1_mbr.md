@@ -107,11 +107,11 @@ clean:
 	rm -rf $(BUILD)
 ```
 
-好的！`make run`后，现在它应该挂在 `Booting from Floppy` 里，不再提示找不到启动设备了。
+好的！`make run`后，现在它应该挂在 `Booting from Hard Disk` 里，不再提示找不到启动设备了。
 
 对于其他架构的电脑（比如M系列MacBook），记得加交叉编译前缀：`make run PREFIX=x86_64-elf-`
 
-![](assets/cpt1_mbr/file-20261211135902512.png)
+![](assets/cpt1_mbr/file-20261213220119911.png)
 
 ## 实现真·Bootloader
 

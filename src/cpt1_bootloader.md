@@ -255,4 +255,4 @@ print_banner_32:
     ret
 ```
 
-<figure><img src="assets/cpt1_bootloader/image-3.png" alt=""><figcaption></figcaption></figure>
+![](assets/cpt1_bootloader/image-3.png)

@@ -328,6 +328,142 @@ pub extern "C" fn main() {
 
 ![](assets/cpt2_keyboard_input/keyboard-typing-demo.gif)
 
-# 完善VGA显示
+## 简易人机交互
 
-（施工中）
+### 支持更多控制按键
+
+现在我们有了键盘输入了。但是我们只能输入英文字符，还是太不好用了（笑）。现在我们就来完善键盘扫描码解析。
+
+我们定义一个按键的枚举 `Key` ，用它来存我们简易终端中可用的字符：我们目前先实现退格（Backspace）和方向键的解析：
+
+```rust
+// src/dev/keyboard/mod.rs
+/// A decoded key the console cares about.
+pub enum Key {
+    Char(char),
+    Backspace,
+    Left,
+    Right,
+    Up,
+    Down,
+}
+```
+
+接下来修改键盘扫描码解析的函数，让它返回 `Option<Key>` 而不是 `Option<char>`：
+
+```rust
+pub fn try_decode_scancode(sc: u8) -> Option<Key> {
+    let mut kbd = KEYBOARD.lock();
+
+    if let Ok(Some(ev)) = kbd.add_byte(sc) {
+        if let Some(key) = kbd.process_keyevent(ev) {
+            return match key {
+                // The US layout decodes backspace to '\u{8}'.
+                DecodedKey::Unicode('\u{8}') => Some(Key::Backspace),
+                DecodedKey::Unicode(c) => Some(Key::Char(c)),
+                DecodedKey::RawKey(KeyCode::ArrowLeft) => Some(Key::Left),
+                DecodedKey::RawKey(KeyCode::ArrowRight) => Some(Key::Right),
+                DecodedKey::RawKey(KeyCode::ArrowUp) => Some(Key::Up),
+                DecodedKey::RawKey(KeyCode::ArrowDown) => Some(Key::Down),
+                DecodedKey::RawKey(_) => None,
+            };
+        }
+    }
+    None
+}
+```
+
+在主函数的主循环中，我们同步更新键盘按键处理的逻辑：
+
+- 按下退格键实现发送一个 `\b` 字符，同时终端后退一格；
+- 按下方向键移动VGA显示器上的光标；
+
+```rust
+pub extern "C" fn main() {
+    // vga init, traps init and print hello world...
+
+    loop {
+        let sc = x86_64::instructions::interrupts::without_interrupts(|| {
+            dev::keyboard::KEYBOARD_RX_QUEUE.lock().pop_front()
+        });
+        if let Some(sc) = sc {
+            match dev::keyboard::try_decode_scancode(sc) {
+                Some(Key::Char(c)) => print!("{}", c),
+                Some(Key::Backspace) => print::backspace(),
+                Some(Key::Left) => vga::move_cursor(-1, 0),
+                Some(Key::Right) => vga::move_cursor(1, 0),
+                Some(Key::Up) => vga::move_cursor(0, -1),
+                Some(Key::Down) => vga::move_cursor(0, 1),
+                None => {}
+            }
+        } else {
+            x86_64::instructions::hlt();
+        }
+    }
+}
+```
+
+### 退格键动作
+
+为了实现按下退格键在不同终端下的显示效果，我们在 `print` 框架中提供一个 `backspace()` 接口，用于模拟发送退格键的情况。在里面，分别对串口和VGA进行处理。
+
+在输入一个退格键时：对于串口终端来说，我们需要发送 `Backspace + ' ' + Backspace` ，在终端里面看起来才是退格；
+
+```rust
+// src/print.rs
+/// Erase the last console cell on both serial and VGA.
+pub fn backspace() {
+    if !crate::dev::display::vga::backspace() {
+        return;
+    }
+
+    // A terminal erases the previous glyph on BS, space, BS.
+    let printer = Printer;
+    for byte in [0x08, b' ', 0x08] {
+        printer.write_serial(byte);
+    }
+}
+```
+
+对于VGA来说：光标左移一格。到行首就往上一行。
+
+```rust
+// src/dev/display/vga.rs
+/// Move the cursor one cell left and erase that cell. Returns false when the
+/// cursor is already at (0, 0).
+pub fn backspace() -> bool {
+    let (x, y) = CURSOR.get();
+    let (x, y) = if x > 0 {
+        (x - 1, y)
+    } else if y > 0 {
+        (VGA_WIDTH - 1, y - 1)
+    } else {
+        return false;
+    };
+
+    put_char_at(x, y, ' ');
+    CURSOR.set(x, y);
+    flush_cursor_location(x, y);
+    true
+}
+```
+
+### 方向键动作
+
+为了实现按下按钮时移动光标，我们在VGA模块中实现一个移动光标的函数：
+
+```rust
+// src/dev/display/vga.rs
+/// Move the cursor by (dx, dy) cells, clamped to the screen edges.
+pub fn move_cursor(dx: isize, dy: isize) {
+    let (x, y) = CURSOR.get();
+    let x = x.saturating_add_signed(dx).min(VGA_WIDTH - 1);
+    let y = y.saturating_add_signed(dy).min(VGA_HEIGHT - 1);
+    CURSOR.set(x, y);
+    flush_cursor_location(x, y);
+}
+```
+
+试试！随便按几下方向键，然后再输入几个字符看看！原来的字符应该被新输入的字符覆盖。
+
+![](assets/cpt2_keyboard_input/output.gif)

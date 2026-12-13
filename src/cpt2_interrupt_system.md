@@ -236,11 +236,11 @@ pub extern "x86-interrupt" fn on_breakpoint(frame: InterruptStackFrame) {
 
 ```rust
 pub extern "C" fn main() {
-    println!("Hello world is back!");
-    
+    vga::init();
     traps::init();
+    println!("Hello world is back!");
 
-    unsafe { core::arch::asm!("int3"); }
+    x86_64::instructions::interrupts::int3();
 }
 ```
 
@@ -253,4 +253,4 @@ frame: InterruptStackFrame {
 }
 ```
 
-（施工中：在这里放一张命中断点的运行截图）
+![](assets/cpt2_interrupt_system/file-20261213221148508.png)

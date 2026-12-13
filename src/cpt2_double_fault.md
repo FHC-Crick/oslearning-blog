@@ -206,25 +206,21 @@ static IDT: LazyLock<InterruptDescriptorTable> = LazyLock::new(|| {
 
 ```rust
 pub extern "C" fn main() {
-    println!("Hello world is back!");
-    
+    vga::init();
     traps::init();
+    println!("Hello world is back!");
 
+    println!("DF test: recursive sum: ");
     fn recursive_sum(n: usize) -> usize {
-        if n == 0 {
-            0
-        } else {
-            n + recursive_sum(n - 1)
-        }
+        if n == 0 { 0 } else { n + recursive_sum(n - 1) }
     }
-    println!("{}", recursive_sum(10000));
+    println!("{}", recursive_sum(10000))
 }
-
 ```
 
 预期结果：程序会因为触发DF而panic。如果没有panic，试试把 `recursive_sum` 的参数调大一点：）
 
-（施工中：在这里放运行结果截图）
+![](assets/cpt2_double_fault/截图%202026-12-13%2021-53-07.png)
 
 ## （不太优雅的）退出QEMU
 
