@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/cpt2_keyboard_input.md",
+                "file": "src/cpt3_virt_pool_and_vmalloc.md",
                 "mode": "source",
-                "source": false
+                "source": true
               },
               "icon": "lucide-file",
-              "title": "cpt2_keyboard_input"
+              "title": "cpt3_virt_pool_and_vmalloc"
             }
           }
         ]
@@ -80,7 +80,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 249.5
+    "width": 249.5,
+    "collapsed": true
   },
   "right": {
     "id": "5bad98789cd9c0f6",
@@ -143,7 +144,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "src/SUMMARY.md",
+                "file": "src/cpt3_virt_pool_and_vmalloc.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -173,51 +174,51 @@
   },
   "active": "c7e93edfb6844996",
   "lastOpenFiles": [
-    "book/searchindex-23fc0339.js",
-    "book/searchindex-749414c4.js",
-    "book/searchindex-6e892589.js",
-    "book/searchindex-d5cd7860.js",
-    "book/searchindex-d0bf21c4.js",
-    "book/searchindex-5e7b3ae6.js",
-    "book/searchindex-e7cfb641.js",
-    "book/searchindex-b951c25f.js",
-    "src/cpt2_vga_display.md",
-    "book/searchindex-86cfc68d.js",
-    "book/searchindex-54a5b446.js",
-    "book/searchindex-363902bc.js",
-    "src/cpt2_interrupt_system.md",
-    "src/cpt2_double_fault.md",
-    "src/cpt1_mbr.md",
+    "book/searchindex-2cbead3c.js",
+    "book/searchindex-95924123.js",
+    "book/searchindex-8c493bab.js",
+    "book/searchindex-73831db6.js",
+    "book/searchindex-abada116.js",
+    "book/searchindex-d4f30dd0.js",
+    "book/searchindex-43b63c2e.js",
+    "book/searchindex-f0ac9f63.js",
+    "book/searchindex-866d72c2.js",
+    "book/searchindex-7fea3066.js",
+    "book/searchindex-6dcbfb63.js",
+    "src/cpt3_heap_and_kmalloc.md",
+    "src/cpt3_phys_frame_alloc.md",
     "src/cpt3_memory_info.md",
-    "src/cpt2_keyboard_input.md",
-    "src/cpt3_double_fault.md",
+    "src/cpt3_virt_mem.md",
+    "src/cpt3_virt_pool_and_vmalloc.md",
+    "src/cpt5_console_with_mutex.md",
+    "src/cpt5_mutex.md",
+    "src/cpt5_semaphore.md",
     "src/SUMMARY.md",
-    "src/under_construction.md",
-    "src/cpt1_load_rust_kernel.md",
-    "src/cpt1_bootloader.md",
-    "book/assets/cpt1_bootloader/file-20261210225115230.png",
-    "src/assets/cpt1_bootloader/file-20261210225115230.png",
-    "book/assets/cpt1_bootloader/file-20261210225046311.png",
-    "src/assets/cpt1_bootloader/file-20261210225046311.png",
-    "book/assets/cpt1_bootloader/file-20261210224938336.png",
-    "src/assets/cpt1_bootloader/file-20261210224938336.png",
+    "src/cpt4_task_create_and_switch.md",
+    "src/cpt4_round_robin.md",
+    "src/cpt4_park_and_exit.md",
+    "src/cpt4_idle_and_delay.md",
+    "src/intro.md",
+    "book/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
+    "src/cpt2_double_fault.md",
+    "book/assets/cpt2_vga_display/vga-hello-world.png",
+    "src/assets/cpt2_vga_display/vga-hello-world.png",
+    "book/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
+    "book/assets/cpt2_vga_display/vga-placeholder.png",
+    "src/assets/cpt2_vga_display/vga-placeholder.png",
+    "src/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
+    "book/assets/cpt2_keyboard_input/keyboard-demo.gif",
+    "src/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
+    "src/assets/cpt2_keyboard_input/keyboard-demo.gif",
+    "src/cpt2_vga_display.md",
+    "src/cpt2_interrupt_system.md",
+    "src/cpt1_mbr.md",
     "src/cpt1_freestanding_exec.md",
+    "src/cpt1_load_rust_kernel.md",
+    "src/cpt1_kernel.md",
     "src/cpt1_go_to_64bit_mode.md",
-    "book/assets/cpt1_mbr/file-20261210223226452.png",
-    "src/assets/cpt1_mbr/file-20261210223226452.png",
-    "book/assets/cpt1_mbr/file-20261210223049677.png",
-    "src/assets/cpt1_mbr/file-20261210223049677.png",
-    "OSLearning/1. 串口输入输出.md",
-    "OSLearning/0. 独立可执行程序与最小内核.md",
-    "OSLearning/README.md",
-    "OSLearning/5. 任务管理.md",
-    "OSLearning/4. 内存管理（II）.md",
-    "OSLearning/8. 文件系统.md",
-    "OSLearning/6. 任务通信与同步.md",
-    "OSLearning/7. 简易设备驱动.md",
-    "OSLearning/2. 陷阱、中断与异常处理.md",
-    "OSLearning/3. 内存管理（I）.md",
-    "OSLearning/9. 完善虚拟内存.md",
-    "OSLearning/11. 人机交互与简易shell.md"
+    "src/cpt1.md",
+    "src/cpt1_bootloader.md",
+    "src/cpt2_keyboard_input.md"
   ]
 }
