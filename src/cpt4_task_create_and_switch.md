@@ -497,4 +497,4 @@ pub extern "C" fn main(boot_info_phys: u64) {
 
 `cargo run` 运行看看！预期结果：`task1` 和 `task2` 交替显示在屏幕上。
 
-（施工中：在这里贴一张运行截图）
+![](assets/cpt4_task_create_and_switch/out.gif)

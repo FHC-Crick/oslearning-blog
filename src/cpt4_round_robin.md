@@ -110,25 +110,24 @@ pub extern "x86-interrupt" fn on_timer_interrupt(_frame: InterruptStackFrame) {
 
 有了分时多任务后，我们就不用显式在任务里面调用 `yield_now()` 主动让出CPU了。因此我们可以安全地删除它们。
 
-顺便我们把忙等循环的计数降低了，不然效果不明显：
 
 ```rust
 // src/main.rs
 fn task1(args: TaskArgs) -> ! {
     loop {
         println!("{}", args[0]);
-        for _ in 0..1000 {};
+        for _ in 0..10000000 {};
     }
 }
 
 fn task2(args: TaskArgs) -> ! {
     loop {
         println!("{}", args[0]);
-        for _ in 0..1000 {};
+        for _ in 0..10000000 {};
     }
 }
 ```
 
-现在再 `cargo run` 看看！预期结果：先输出一堆 `task1`，再输出一堆 `task2` ，如此往复。
+现在再 `cargo run` 看看！预期结果：和上篇文章一致——我们在没有显式让出CPU的情况任务仍能够调度。
 
-（施工中：在这里放运行截图）
+![](assets/cpt4_round_robin/out.gif)

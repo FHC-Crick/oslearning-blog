@@ -209,4 +209,25 @@ pub fn yield_now() {
 
 ## 试试阻塞延时
 
-（施工中：添加测试用例）
+有了延时之后，我们终于不用使用一个空循环忙等了——我们在任务中直接调用我们的延时函数。比如说，让 `task1` 延时100个tick，让 `task2` 延时200个tick：
+
+```rust
+fn task1(args: TaskArgs) -> ! {
+    loop {
+        println!("{}", args[0]);
+        task::sched::delay(100);
+    }
+}
+
+fn task2(args: TaskArgs) -> ! {
+    loop {
+        println!("{}", args[0]);
+        task::sched::delay(200);
+    }
+}
+```
+
+预期结果：仍是 `task1/task2` 交替输出，但 `task1` 的输出明显比 `task2` 速度快一倍。
+
+![](assets/cpt4_idle_and_delay/out.gif)
+

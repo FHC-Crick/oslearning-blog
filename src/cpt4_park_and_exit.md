@@ -151,4 +151,43 @@ fn main_task(_args: TaskArgs) -> ! {
 
 ## 试试任务退出
 
-（施工中：增加任务退出测试用例）
+试试看！我们修改传给任务的参数，让它在输出指定次数后退出：
+
+```rust
+fn task1(args: TaskArgs) -> ! {
+    let cnt = args[1].as_str().parse::<usize>().unwrap();
+    for _ in 0..cnt {
+        println!("{}", args[0]);
+    }
+    task::sched::exit(0);
+}
+
+fn task2(args: TaskArgs) -> ! {
+    let cnt = args[1].as_str().parse::<usize>().unwrap();
+    for _ in 0..cnt {
+        println!("{}", args[0]);
+    }
+    task::sched::exit(67);
+}
+```
+
+我们传给任务两个参数，第二个是输出的次数。
+
+```rust
+pub extern "C" fn main(boot_info_phys: u64) {
+    // inits...
+
+    task::spawn(task1, &["task1", "5"]);
+    task::spawn(task2, &["task2", "10"]);
+    task::spawn(main_task, &[]);
+    task::idle::init();
+
+    // Interrupts stay off until the first task's popfq: CURRENT_TASK is still
+    // null here, so a timer tick would crash in `current_task`.
+    task::sched::start_scheduler();
+}
+```
+
+预期结果：任务1输出5个 `task1`，任务2输出10个 `task2`，然后成功退出。键盘输入仍然可用。任务2的退出代码是我们设置的 `67`。
+
+![](assets/cpt4_park_and_exit/file-20261215200537785.png)

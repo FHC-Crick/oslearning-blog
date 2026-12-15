@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/cpt5_mutex.md",
+                "file": "src/cpt1_mbr.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "cpt5_mutex"
+              "title": "cpt1_mbr"
             }
           }
         ]
@@ -143,7 +143,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "src/cpt5_mutex.md",
+                "file": "src/cpt4_task_create_and_switch.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -157,7 +157,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -172,34 +173,38 @@
   },
   "active": "c7e93edfb6844996",
   "lastOpenFiles": [
-    "book/searchindex-00e4ddc8.js",
-    "book/searchindex-b0864a13.js",
-    "book/searchindex-86965e59.js",
+    "src/cpt1_load_rust_kernel.md",
+    "src/cpt1_kernel.md",
+    "src/cpt1_go_to_64bit_mode.md",
+    "src/cpt1_freestanding_exec.md",
+    "src/cpt1_bootloader.md",
+    "book/searchindex-f388093b.js",
+    "src/cpt4_park_and_exit.md",
+    "src/assets/cpt4_park_and_exit/file-20261215200537785.png",
+    "book/searchindex-1a4604c9.js",
+    "book/searchindex-cad96a7c.js",
+    "book/searchindex-465973b8.js",
+    "book/searchindex-ef5feaa0.js",
+    "book/searchindex-0121b4c0.js",
+    "book/searchindex-bd883d79.js",
+    "src/assets/cpt4_park_and_exit/file-20261215200403331.png",
+    "src/assets/cpt4_park_and_exit",
+    "book/searchindex-b52d7fe3.js",
+    "book/searchindex-e2dcd3bf.js",
+    "src/cpt4_idle_and_delay.md",
+    "src/assets/cpt4_idle_and_delay/out.gif",
+    "src/cpt4_round_robin.md",
+    "src/assets/cpt4_round_robin/out.gif",
+    "src/cpt4_task_create_and_switch.md",
+    "src/assets/cpt4_task_create_and_switch/out.gif",
+    "src/assets/cpt4_task_create_and_switch/Peek 2026-12-15 18-14.gif",
+    "src/assets/cpt4_task_create_and_switch/output.gif",
+    "src/cpt5_mutex.md",
     "src/SUMMARY.md",
-    "book/toc-64292210.js",
-    "book/searchindex-1f203077.js",
     "book/assets/cpt2_keyboard_input/output.gif",
     "book/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
     "book/assets/cpt2_keyboard_input/keyboard-demo.gif",
-    "book/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
-    "book/assets/cpt2_keyboard_input",
-    "book/assets/cpt2_double_fault/截图 2026-12-13 21-53-07.png",
-    "book/assets/cpt2_double_fault",
-    "book/assets/cpt2_interrupt_system/file-20261213221148508.png",
-    "book/assets/cpt2_interrupt_system",
-    "book/assets/cpt1_go_to_64bit_mode/file-20261212010038291.png",
-    "book/assets/cpt1_go_to_64bit_mode/file-20261212004632007.png",
-    "book/assets/cpt1_go_to_64bit_mode/file-20261211233710434.png",
-    "book/assets/cpt1_go_to_64bit_mode",
-    "book/assets/cpt1_bootloader/segment-descriptor-type.png",
-    "book/assets/cpt1_bootloader",
-    "book/resources/lxgw-wenkai/OFL.txt",
-    "src/cpt5_mutex.md",
     "src/cpt5_semaphore.md",
-    "src/cpt4_park_and_exit.md",
-    "src/cpt4_idle_and_delay.md",
-    "src/cpt4_round_robin.md",
-    "src/cpt4_task_create_and_switch.md",
     "src/cpt5_console_with_mutex.md",
     "src/cpt3_virt_pool_and_vmalloc.md",
     "src/cpt3_heap_and_kmalloc.md",
@@ -211,12 +216,7 @@
     "src/cpt2_vga_display.md",
     "src/cpt2_interrupt_system.md",
     "src/cpt1_mbr.md",
-    "src/cpt1_freestanding_exec.md",
-    "src/cpt1_load_rust_kernel.md",
-    "src/cpt1_kernel.md",
-    "src/cpt1_go_to_64bit_mode.md",
     "src/cpt1.md",
-    "src/cpt1_bootloader.md",
     "src/cpt2_keyboard_input.md"
   ]
 }
