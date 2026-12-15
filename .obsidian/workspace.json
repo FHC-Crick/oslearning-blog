@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/cpt3_virt_pool_and_vmalloc.md",
+                "file": "src/cpt5_mutex.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "cpt3_virt_pool_and_vmalloc"
+              "title": "cpt5_mutex"
             }
           }
         ]
@@ -80,8 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 249.5,
-    "collapsed": true
+    "width": 249.5
   },
   "right": {
     "id": "5bad98789cd9c0f6",
@@ -144,7 +143,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "src/cpt3_virt_pool_and_vmalloc.md",
+                "file": "src/cpt5_mutex.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -158,8 +157,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -174,42 +172,42 @@
   },
   "active": "c7e93edfb6844996",
   "lastOpenFiles": [
-    "book/searchindex-2cbead3c.js",
-    "book/searchindex-95924123.js",
-    "book/searchindex-8c493bab.js",
-    "book/searchindex-73831db6.js",
-    "book/searchindex-abada116.js",
-    "book/searchindex-d4f30dd0.js",
-    "book/searchindex-43b63c2e.js",
-    "book/searchindex-f0ac9f63.js",
-    "book/searchindex-866d72c2.js",
-    "book/searchindex-7fea3066.js",
-    "book/searchindex-6dcbfb63.js",
+    "book/searchindex-00e4ddc8.js",
+    "book/searchindex-b0864a13.js",
+    "book/searchindex-86965e59.js",
+    "src/SUMMARY.md",
+    "book/toc-64292210.js",
+    "book/searchindex-1f203077.js",
+    "book/assets/cpt2_keyboard_input/output.gif",
+    "book/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
+    "book/assets/cpt2_keyboard_input/keyboard-demo.gif",
+    "book/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
+    "book/assets/cpt2_keyboard_input",
+    "book/assets/cpt2_double_fault/截图 2026-12-13 21-53-07.png",
+    "book/assets/cpt2_double_fault",
+    "book/assets/cpt2_interrupt_system/file-20261213221148508.png",
+    "book/assets/cpt2_interrupt_system",
+    "book/assets/cpt1_go_to_64bit_mode/file-20261212010038291.png",
+    "book/assets/cpt1_go_to_64bit_mode/file-20261212004632007.png",
+    "book/assets/cpt1_go_to_64bit_mode/file-20261211233710434.png",
+    "book/assets/cpt1_go_to_64bit_mode",
+    "book/assets/cpt1_bootloader/segment-descriptor-type.png",
+    "book/assets/cpt1_bootloader",
+    "book/resources/lxgw-wenkai/OFL.txt",
+    "src/cpt5_mutex.md",
+    "src/cpt5_semaphore.md",
+    "src/cpt4_park_and_exit.md",
+    "src/cpt4_idle_and_delay.md",
+    "src/cpt4_round_robin.md",
+    "src/cpt4_task_create_and_switch.md",
+    "src/cpt5_console_with_mutex.md",
+    "src/cpt3_virt_pool_and_vmalloc.md",
     "src/cpt3_heap_and_kmalloc.md",
     "src/cpt3_phys_frame_alloc.md",
     "src/cpt3_memory_info.md",
     "src/cpt3_virt_mem.md",
-    "src/cpt3_virt_pool_and_vmalloc.md",
-    "src/cpt5_console_with_mutex.md",
-    "src/cpt5_mutex.md",
-    "src/cpt5_semaphore.md",
-    "src/SUMMARY.md",
-    "src/cpt4_task_create_and_switch.md",
-    "src/cpt4_round_robin.md",
-    "src/cpt4_park_and_exit.md",
-    "src/cpt4_idle_and_delay.md",
     "src/intro.md",
-    "book/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
     "src/cpt2_double_fault.md",
-    "book/assets/cpt2_vga_display/vga-hello-world.png",
-    "src/assets/cpt2_vga_display/vga-hello-world.png",
-    "book/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
-    "book/assets/cpt2_vga_display/vga-placeholder.png",
-    "src/assets/cpt2_vga_display/vga-placeholder.png",
-    "src/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
-    "book/assets/cpt2_keyboard_input/keyboard-demo.gif",
-    "src/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
-    "src/assets/cpt2_keyboard_input/keyboard-demo.gif",
     "src/cpt2_vga_display.md",
     "src/cpt2_interrupt_system.md",
     "src/cpt1_mbr.md",

@@ -1,3 +1,3 @@
-# 基于信号量实现 `Mutex`
+# 互斥量 `Mutex`
 
 {{#include under_construction.md}}
