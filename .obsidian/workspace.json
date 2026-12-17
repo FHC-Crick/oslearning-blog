@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/cpt1_mbr.md",
+                "file": "src/cpt1_freestanding_exec.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "cpt1_mbr"
+              "title": "cpt1_freestanding_exec"
             }
           }
         ]
@@ -173,6 +173,7 @@
   },
   "active": "c7e93edfb6844996",
   "lastOpenFiles": [
+    "src/cpt1_mbr.md",
     "src/cpt1_load_rust_kernel.md",
     "src/cpt1_kernel.md",
     "src/cpt1_go_to_64bit_mode.md",
@@ -215,7 +216,6 @@
     "src/cpt2_double_fault.md",
     "src/cpt2_vga_display.md",
     "src/cpt2_interrupt_system.md",
-    "src/cpt1_mbr.md",
     "src/cpt1.md",
     "src/cpt2_keyboard_input.md"
   ]
