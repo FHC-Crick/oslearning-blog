@@ -57,3 +57,16 @@ body {
         padding-inline-end: 224px;
     }
 }
+
+/* Obsidian callout folding: theme/callouts.js wraps the body in <details>,
+   so mirror the native alert's title color onto the <summary> title. */
+summary.blockquote-tag-title {
+    cursor: pointer;
+    display: list-item;
+}
+
+.blockquote-tag-note > details > summary.blockquote-tag-title { color: var(--blockquote-note-color); }
+.blockquote-tag-tip > details > summary.blockquote-tag-title { color: var(--blockquote-tip-color); }
+.blockquote-tag-important > details > summary.blockquote-tag-title { color: var(--blockquote-important-color); }
+.blockquote-tag-warning > details > summary.blockquote-tag-title { color: var(--blockquote-warning-color); }
+.blockquote-tag-caution > details > summary.blockquote-tag-title { color: var(--blockquote-caution-color); }
