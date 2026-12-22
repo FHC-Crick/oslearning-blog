@@ -1,0 +1,5 @@
+root: ./
+
+structure:
+  readme: intro.md
+  summary: GITBOOK_SUMMARY.md
