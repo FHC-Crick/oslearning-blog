@@ -189,19 +189,20 @@ ELF 头：
 ```
 
 
+> [!hint] 
 > 编译器可能会报这警告：
-
-```
-warning: avoid using `.intel_syntax`, Intel syntax is the default
- --> src/main.rs:7:25
-  |
-7 | core::arch::global_asm!(include_str!("asm/startup.asm"));
-  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  |
-  = note: `#[warn(bad_asm_style)]` on by default
-
-```
-
+> 
+> ```
+> warning: avoid using `.intel_syntax`, Intel syntax is the default
+> --> src/main.rs:7:25
+>   |
+> 7 | core::arch::global_asm!(include_str!("asm/startup.asm"));
+>   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>   |
+>   = note: `#[warn(bad_asm_style)]` on by default
+> 
+>```
+>
 > 这是因为GNU as默认采用的是AT\&T语法，Rust的汇编器默认用的是Intel语法。消除这个警告很简单，把启动代码的 `.intel_syntax noprefix` 这句话删掉即可。
 
 

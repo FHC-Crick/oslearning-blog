@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/cpt1_freestanding_exec.md",
+                "file": "src/cpt4_park_and_exit.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "cpt1_freestanding_exec"
+              "title": "cpt4_park_and_exit"
             }
           }
         ]
@@ -80,7 +80,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 249.5
+    "width": 249.5,
+    "collapsed": true
   },
   "right": {
     "id": "5bad98789cd9c0f6",
@@ -143,7 +144,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "src/cpt4_task_create_and_switch.md",
+                "file": "src/cpt3_heap_and_kmalloc.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -173,50 +174,51 @@
   },
   "active": "c7e93edfb6844996",
   "lastOpenFiles": [
-    "src/cpt1_mbr.md",
-    "src/cpt1_load_rust_kernel.md",
-    "src/cpt1_kernel.md",
-    "src/cpt1_go_to_64bit_mode.md",
-    "src/cpt1_freestanding_exec.md",
-    "src/cpt1_bootloader.md",
-    "book/searchindex-f388093b.js",
-    "src/cpt4_park_and_exit.md",
-    "src/assets/cpt4_park_and_exit/file-20261215200537785.png",
-    "book/searchindex-1a4604c9.js",
-    "book/searchindex-cad96a7c.js",
-    "book/searchindex-465973b8.js",
-    "book/searchindex-ef5feaa0.js",
-    "book/searchindex-0121b4c0.js",
-    "book/searchindex-bd883d79.js",
-    "src/assets/cpt4_park_and_exit/file-20261215200403331.png",
-    "src/assets/cpt4_park_and_exit",
-    "book/searchindex-b52d7fe3.js",
-    "book/searchindex-e2dcd3bf.js",
+    "book/searchindex-481a9151.js",
+    "book/searchindex-f6145212.js",
+    "book/searchindex-30fc6f06.js",
     "src/cpt4_idle_and_delay.md",
-    "src/assets/cpt4_idle_and_delay/out.gif",
-    "src/cpt4_round_robin.md",
-    "src/assets/cpt4_round_robin/out.gif",
-    "src/cpt4_task_create_and_switch.md",
-    "src/assets/cpt4_task_create_and_switch/out.gif",
-    "src/assets/cpt4_task_create_and_switch/Peek 2026-12-15 18-14.gif",
-    "src/assets/cpt4_task_create_and_switch/output.gif",
-    "src/cpt5_mutex.md",
-    "src/SUMMARY.md",
+    "book/searchindex-41c54a9e.js",
+    "book/assets/cpt4_idle_and_delay/out.gif",
+    "book/assets/cpt4_idle_and_delay",
+    "book/assets/cpt5_mutex/202612352101650.gif",
+    "book/assets/cpt5_mutex",
+    "book/searchindex-03152939.js",
+    "src/cpt2_keyboard_input.md",
+    "book/searchindex-77e3ca98.js",
+    "book/searchindex-7fd709fa.js",
+    "src/cpt2_interrupt_system.md",
+    "book/searchindex-d1c6c26e.js",
+    "book/searchindex-eb8ec5c7.js",
+    "src/cpt2_vga_display.md",
+    "src/cpt1_bootloader.md",
+    "book/assets/cpt6_app_loader/file-20261222002414801.png",
+    "book/assets/cpt3_virt_mem/1d66629bbf1f326331910ee63f59a69b.png",
+    "book/assets/cpt4_park_and_exit/file-20261215200537785.png",
+    "book/assets/cpt4_round_robin/out.gif",
     "book/assets/cpt2_keyboard_input/output.gif",
     "book/assets/cpt2_keyboard_input/keyboard-typing-demo.gif",
     "book/assets/cpt2_keyboard_input/keyboard-demo.gif",
-    "src/cpt5_semaphore.md",
-    "src/cpt5_console_with_mutex.md",
-    "src/cpt3_virt_pool_and_vmalloc.md",
+    "book/assets/cpt2_keyboard_input/jis-keyboard-layout.png",
+    "src/cpt1_freestanding_exec.md",
+    "src/cpt1_load_rust_kernel.md",
+    "src/cpt1_go_to_64bit_mode.md",
+    "src/cpt1_kernel.md",
+    "src/cpt6_userspace_projects.md",
+    "src/cpt6_app_loader.md",
+    "src/SUMMARY.md",
+    "src/cpt6_enter_user_mode.md",
+    "src/cpt3_virt_mem.md",
     "src/cpt3_heap_and_kmalloc.md",
     "src/cpt3_phys_frame_alloc.md",
     "src/cpt3_memory_info.md",
-    "src/cpt3_virt_mem.md",
-    "src/intro.md",
-    "src/cpt2_double_fault.md",
-    "src/cpt2_vga_display.md",
-    "src/cpt2_interrupt_system.md",
-    "src/cpt1.md",
-    "src/cpt2_keyboard_input.md"
+    "src/cpt1_mbr.md",
+    "src/cpt4_park_and_exit.md",
+    "src/cpt4_round_robin.md",
+    "src/cpt4_task_create_and_switch.md",
+    "src/cpt5_mutex.md",
+    "src/cpt5_semaphore.md",
+    "src/cpt5_console_with_mutex.md",
+    "src/cpt3_virt_pool_and_vmalloc.md"
   ]
 }
