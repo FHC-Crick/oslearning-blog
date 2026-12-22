@@ -1,0 +1,37 @@
+name: Sync GitBook branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-gitbook
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Transform markdown for GitBook
+        run: python3 scripts/gitbook_transform.py --self-test && python3 scripts/gitbook_transform.py
+
+      - name: Publish main-gitbook
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B main-gitbook
+          git add -- src
+          if git diff --cached --quiet; then
+            echo "no transform changes"
+          else
+            git commit -m "gitbook: transform from ${GITHUB_SHA::7}"
+          fi
+          git push --force origin HEAD:main-gitbook
