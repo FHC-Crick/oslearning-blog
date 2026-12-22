@@ -22,7 +22,9 @@
 - 随后还是照例 `print banner`；但这里多了一个 `32` 后缀，表示它是32位模式下的输出函数。
 - 最后：上面的三步走：设置分页、GDT以及启动并进入64位。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 .section .boot.text, "ax"
 .intel_syntax noprefix
 .code32
@@ -69,6 +71,8 @@ print_banner_32:
 .section .note.GNU-stack, "", @progbits
 ```
 
+{% endcode %}
+
 ## 设置初步分页
 
 本来不想现在就讲分页的事情的，但可惜的是开启分页是进入64位的强制要求（笑）
@@ -88,7 +92,9 @@ print_banner_32:
 
 那个未映射的地址空间叫作保护页（Guard Page），当出现栈溢出的情况时，栈顶指针会指向一个未映射的虚拟地址，从而会引发异常。我们将会利用它捕获内核栈溢出。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 setup_paging:
     /* Zero all four pages (BSS is not zeroed by the bootloader). */
     mov edi, offset pml4
@@ -149,6 +155,8 @@ setup_paging:
     ret
 ```
 
+{% endcode %}
+
 ## 设置GDT
 
 接下来我们为内核设置一个GDT表。现在我们的内核中：
@@ -164,7 +172,9 @@ setup_paging:
 
 照例：可访问特权级 Ring0、段基址 `0`、界限 `0xfffff`、粒度 `G=1`，可寻址空间 `[0, 0x1_0000_0000)`。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 .section .boot.data, "aw"
 .align 8
 gdt:
@@ -189,9 +199,11 @@ pt_stack:
     .skip 4096
 ```
 
+{% endcode %}
+
 加载GDT就一句话的事情：
 
-```x86asm
+```asm
 	lgdt [boot_gdtr]
 ```
 
@@ -204,7 +216,9 @@ pt_stack:
 - 将 `cr3` 寄存器设置为根页表的物理地址；
 - 设置 `cr0` 寄存器的各种标志位，其中包括启动分页机制等等。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 /* Load the GDT, enable PAE and LME, point CR3 at the PML4 and set CR0.PG.
  * Returns in 32-bit compatibility mode; the far jump in _start then
  * activates 64-bit mode. */
@@ -231,9 +245,11 @@ enable_64bit_mode:
     ret
 ```
 
+{% endcode %}
+
 最后跳转到64位的入口！依旧手搓汇编，因为GNU as没有对应汇编指令助记符。
 
-```x86asm
+```asm
 _start:
     /* ...... */
 
@@ -259,7 +275,9 @@ _start:
 - 把起始身份映射撤掉；
 - 照例：`\(^o^)/` Banner。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 .code64
 long_mode_trampoline:
     /* movabs rax, long_mode_entry: the direct-map address does not fit a
@@ -302,7 +320,11 @@ gdtr64:
     .quad gdt + 0xFFFF800000000000
 ```
 
-```x86asm
+{% endcode %}
+
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 /* Drop the trampoline identity map.  The store goes through the direct-map
  * alias, which stays mapped; reloading CR3 flushes stale TLB entries for the
  * low addresses. */
@@ -325,6 +347,8 @@ print_banner_64:
     mov qword ptr [rdx + 8], rax
     ret
 ```
+
+{% endcode %}
 
 试试！ `make run`！预期结果：显示两个 `\(^o^)/` Banner：一个32位打印的，一个64位打印的。
 
@@ -361,7 +385,9 @@ x86\_64的UART模型是UART16550的。以下的代码都是往对应的端口写
 > 复制代码的时候记得把它复制到 `.code64` 的后面。
 
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 /* UART16550 Base IO port of COM1. */
 .equ COM1_BASE, 0x3f8
 
@@ -397,13 +423,15 @@ serial_init:
     ret
 ```
 
+{% endcode %}
+
 ### 串口写字符
 
 要通过串口输出，直接放入到缓冲区（`THR, BASE+0`）即可。
 
 为了确保所有字节都能够正常发送，我们需要等上一个字节发送完毕在发送下一个，才能保证数据完整。这里是读取了线路状态寄存器 `LSR (BASE+5)` 的输出缓冲区为空的标志位（`LSR.5`）以确保缓冲区为空，这时就可以发送下一个字节了。
 
-```x86asm
+```asm
 /* Write the character in AL. */
 serial_putc:
     mov ah, al
@@ -423,7 +451,7 @@ serial_putc:
 
 为了输出信息方便，我们基于串口写单个字符实现写字符串：
 
-```x86asm
+```asm
 /* Write the NUL-terminated string at RSI. */
 serial_puts:
     push rbx
@@ -444,7 +472,7 @@ serial_puts:
 
 有了串口初始化和输出以后，就可以输出字符串了！
 
-```x86asm
+```asm
 _start:
     /* [...] */
     call serial_init

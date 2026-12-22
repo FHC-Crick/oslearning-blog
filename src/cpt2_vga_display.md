@@ -45,13 +45,15 @@ blog_os 原文是用了一个自旋的互斥锁 `spin::Mutex` 来实现一个全
 * 它有”内部可变性“，允许我们在持不可变引用时安全修改其内部数据（这对于我们记录光标位置坐标的全局变量来说非常重要）。
 
 
-> [!info] 为什么要用原子的 `usize` 呢？
-> 
-> 虽然我们的确可以定义一个全局可变的变量（ `static mut` ），但是全局可变的变量在多线程环境下可能导致数据竞争（虽然我们现在还没有”线程“这个概念）。
-> 
-> 由于Rust的内存安全和线程安全特性，对于这个变量的所有写操作都被认为是不安全 `unsafe` 的，这在Rust中是一种极其不优雅的做法（[参考这里](https://os.phil-opp.com/zh-CN/vga-text-mode/#yan-chi-chu-shi-hua)）。在最新（至少是2024版以后）的Rust中，即使加了 `unsafe`，编译器默认也不会让编译通过。
-> 
-> 为了解决这个问题，Rust提供了一种叫作“内部可变性（interior mutability）”的机制：它允许我们在持有对一个变量的不可变引用的情况下安全地修改变量的内部数据。很多数据结构（如各种锁、原子数据结构）都是基于内部可变性的，以确保数据能够被安全地修改。有关内部可变性的更多内容可以 [参考这里](https://doc.rust-lang.net.cn/stable/reference/interior-mutability.html)。
+{% hint style="info" %}
+**为什么要用原子的 `usize` 呢？**
+
+虽然我们的确可以定义一个全局可变的变量（ `static mut` ），但是全局可变的变量在多线程环境下可能导致数据竞争（虽然我们现在还没有”线程“这个概念）。
+
+由于Rust的内存安全和线程安全特性，对于这个变量的所有写操作都被认为是不安全 `unsafe` 的，这在Rust中是一种极其不优雅的做法（[参考这里](https://os.phil-opp.com/zh-CN/vga-text-mode/#yan-chi-chu-shi-hua)）。在最新（至少是2024版以后）的Rust中，即使加了 `unsafe`，编译器默认也不会让编译通过。
+
+为了解决这个问题，Rust提供了一种叫作“内部可变性（interior mutability）”的机制：它允许我们在持有对一个变量的不可变引用的情况下安全地修改变量的内部数据。很多数据结构（如各种锁、原子数据结构）都是基于内部可变性的，以确保数据能够被安全地修改。有关内部可变性的更多内容可以 [参考这里](https://doc.rust-lang.net.cn/stable/reference/interior-mutability.html)。
+{% endhint %}
 
 
 接下来我们提供坐标的getter和setter方法。我们来对原子变量有个初步的认识：
@@ -100,6 +102,8 @@ pub const VGA_HEIGHT: usize = 25;
 * 首先判断字符 `ch` 是否ASCII可打印。如果不是，输出一个黑框框（它被硬编码为 `0xfe` ）替代之；
 * 写入缓冲区的对应位置：低8位ASCII，高8位颜色：黑底白字无闪烁。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 /// Put a char to given (x, y). Do nothing if (x, y) is outside the display.
 pub fn put_char_at(x: usize, y: usize, ch: char) {
@@ -122,6 +126,8 @@ pub fn put_char_at(x: usize, y: usize, ch: char) {
     };
 }
 ```
+
+{% endcode %}
 
 好了，已经可以用了：）在主函数输出点什么东西看看！
 
@@ -183,6 +189,8 @@ static CURSOR: Point = Point::new(0, 0);
 * 普通字符的话：就在当前位置输出字符，光标右移；当一行显示完后，切下一行；
 * 如果一列也显示完，就滚屏，把每行都往上顶一行。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 /// Put a char to cursor location.
 pub fn put_char(ch: char) {
@@ -214,6 +222,8 @@ pub fn put_char(ch: char) {
     flush_cursor_location(x, y);
 }
 ```
+
+{% endcode %}
 
 滚屏的逻辑很简单：每一行往上顶一行，最后一行设为空行（填满空格字符即可）：`core::ptr::copy` 就相当于C语言的 `memcpy` 函数。
 

@@ -47,6 +47,8 @@ pub struct Locked<T>(pub mutex::Mutex<T>);
 
 比如说，我们的串口输出抽象成一个`SerialTty`  类，并为它实现  `Tty` trait。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/dev/tty/serial.rs
 pub struct SerialTty {
@@ -73,7 +75,11 @@ impl Tty for SerialTty {
 }
 ```
 
+{% endcode %}
+
 我们的终端输出路径准备分为无锁和有锁的（这是为了启动早期输出日志的考虑）。在上面我们已经实现了一个 串口终端 `SerialTty`，到了后面我们还要给串口上锁的，于是，我们定义一个 `LockedSerialTty` 以使用互斥锁。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 pub type LockedSerialTty = Locked<SerialTty>;
@@ -98,10 +104,14 @@ impl Tty for LockedSerialTty {
 }
 ```
 
+{% endcode %}
+
 
 ### 实现VGA tty
 
 我们为VGA显示器也实现一个tty。功能：输出到显示器，通过键盘输入与用户交互。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/dev/tty/vgatty.rs
@@ -129,7 +139,11 @@ impl Tty for LockedVgaTty {
 }
 ```
 
+{% endcode %}
+
 最后再提供一些以前用到的辅助方法：退格、移动以及扫描码放到缓冲区里：
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // Everything that touches the VGA mutex runs with interrupts off: the keyboard
@@ -158,6 +172,8 @@ impl LockedVgaTty {
     }
 }
 ```
+
+{% endcode %}
 
 ### tty 主模块
 
@@ -247,6 +263,8 @@ fn task2(_args: TaskArgs) -> ! {
 
 为了让键盘能够正常操作，我们还需要修改主任务，将键盘缓冲区轮询的逻辑改掉：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 fn main_task(_args: TaskArgs) -> ! {
     loop {
@@ -269,6 +287,8 @@ fn main_task(_args: TaskArgs) -> ! {
     }
 }
 ```
+
+{% endcode %}
 
 现在要记得把tty都初始化了：
 

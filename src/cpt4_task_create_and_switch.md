@@ -62,6 +62,8 @@ pub type TaskEntry = fn(args: TaskArgs) -> !;
 
 任务参数的定义如下：我们支持传8个参数，每个参数都是至多为32长度的字符串。为了限定大小，我们使用的是 `heapless` 的 `Vec` 和 `String` 而不是动态的。同时，我们还实现 `Index` 特性以方便地访问每个参数。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 pub const TASK_ARGS_MAX_LEN: usize = 32;
 pub const TASK_ARGS_MAX_CNT: usize = 8;
@@ -94,6 +96,8 @@ impl Index<usize> for TaskArgs {
 }
 ```
 
+{% endcode %}
+
 ### 任务上下文
 
 任务上下文结构如下：它里面存储的是堆栈指针 `rsp` 以及SysV ABI要求的被调保存（callee-saved）寄存器。
@@ -121,6 +125,8 @@ pub struct TaskContext {
 - `empty()` 返回一个占位符，它用于初始化任务控制块；
 - `new()` 能够根据给定的栈顶地址 `stack_top` 和入口函数地址 `entry` 构造出一个初步的任务栈帧；我们待会在初始化任务的时候再讲它。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 impl TaskContext {
     /// Placeholder used for the throw-away context that starts the scheduler.
@@ -146,6 +152,8 @@ impl TaskContext {
 
 ```
 
+{% endcode %}
+
 
 ## 召唤一个任务
 
@@ -158,6 +166,8 @@ impl TaskContext {
 - 其次我们通过显式访问栈空间，触发Page Fault使栈空间的每个虚拟页帧都映射到物理页帧。
 	- 不然如果在任务中发生了中断，我们的内核就有可能因为将上下文压入未映射的虚拟地址，从而当作栈溢出把内核误杀了。
 - 最后生成一个TCB的结构，把我们的TCB写到栈底。因为TCB和内核栈共用一段虚拟空间，所以我们要时刻监测栈溢出，防止栈溢出把TCB写坏了。这就是 `stack_canary` 字段的意义。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/task/mod.rs
@@ -194,6 +204,8 @@ impl Task {
     }
 }
 ```
+
+{% endcode %}
 
 在上下文初始化时，我们将所有任务的第一次被调度上CPU的入口都设为一个跳板函数 `task_entry_trampoline`。它的任务很简单：就是去调用真正的任务入口。
 
@@ -258,6 +270,8 @@ pub(super) static TASK_READY_QUEUE: spin::Mutex<Vec<TaskPtr>> = spin::Mutex::new
 - 将入口函数 `entry` 的地址写入堆栈，它会被以后的上下文切换函数 `switch_context` 调用；
 - 在标志寄存器 `rflags` 中设置 `IF=1`，以标示返回后启动中断。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/task/context.rs
 impl TaskContext {
@@ -285,6 +299,8 @@ impl TaskContext {
 }
 
 ```
+
+{% endcode %}
 
 ## 任务调度
 
@@ -342,6 +358,8 @@ pub fn current_task() -> *mut Task {
 - 根据 `TaskContext` 的布局，将各种寄存器修改为新的任务的；
 - 动态修改 `CURRENT_TASK` 指针，指向新的任务。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 #[unsafe(naked)]
 extern "C" fn switch_context(_old: *mut TaskContext, _new: *const TaskContext, _next: *mut Task) {
@@ -387,6 +405,8 @@ extern "C" fn switch_context(_old: *mut TaskContext, _new: *const TaskContext, _
 }
 
 ```
+
+{% endcode %}
 
 ### 主动触发上下文切换
 
@@ -436,6 +456,8 @@ fn assert_stack_intact(task: *mut Task) {
 
 我们目前没有阻塞延时——只能让它空转一会然后，执行完以后让它们显式触发调度。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/main.rs
 fn task1(args: TaskArgs) -> ! {
@@ -476,6 +498,8 @@ fn main_task(_args: TaskArgs) -> ! {
 }
 
 ```
+
+{% endcode %}
 
 最后在主函数里面召唤它们！
 

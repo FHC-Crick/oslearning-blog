@@ -11,7 +11,7 @@
 
 我们计划：将内核存储在镜像中第5个扇区；并默认内核大小是256个扇区。以后我们有了Rust写的内核，我们会把它传入构建脚本并动态更新 `KERNEL_SECTOR` 常量。
 
-```x86asm
+```asm
 /* Flat physical address where the Rust image must end up. */
 .equ KERNEL_ORIGIN, 0x100000
 
@@ -34,7 +34,9 @@
 - 最后我们通过读ATA通道，实现读一个扇区的函数 `ata_read_sector`，然后利用它循环加载内核的各个扇区；
 - 最后跳转到内核！\\(^o^)/
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 .code32
 code32_entry:
     mov ax, DATA_SEG
@@ -60,13 +62,15 @@ code32_entry:
 
 ```
 
+{% endcode %}
+
 ## ATA硬盘端口
 
 ATA磁盘（高级技术附件）是一种广泛应用于计算机硬盘的接口标准，最初设计用于连接计算机主板与硬盘驱动器。
 
 我们定义一些常量，以后写驱动用它：
 
-```x86asm
+```asm
 /* Primary ATA channel (I/O ports 0x1f0-0x1f7), master drive, 28-bit LBA.
  * shortcut: only the primary master is probed; another controller or the
  * slave drive needs a different base port / drive-select bit. */
@@ -90,7 +94,9 @@ ATA磁盘（高级技术附件）是一种广泛应用于计算机硬盘的接�
 
 如果轮询一定次数一直等不到准备好，我们就断定硬盘出现了问题——这时无法加载内核，只能挂起不干了。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 /* Wait until the drive clears BSY.  Times out instead of hanging when no
  * drive answers on the bus. */
 ata_wait_busy:
@@ -114,6 +120,8 @@ ata_error:
     jmp .Lhalt
 ```
 
+{% endcode %}
+
 
 ### 读取ATA总线
 
@@ -125,7 +133,9 @@ ata_error:
 - 向 `0x1f7` 端口发读命令 `0x20`；
 - 从 `0x1f0` 端口读取数据。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 /* Read one 512-byte sector from LBA ESI into ES:EDI.  EDI is advanced by
  * 512; ESI and EBX are preserved. */
 ata_read_sector:
@@ -182,13 +192,15 @@ ata_read_sector:
     ret
 ```
 
+{% endcode %}
+
 ## 内核代码
 
 终于处理完内核加载的事情了。最后一件事：就是写一个最简单的内核。我们将内核放在 `src/asm/startup.asm` 下。
 
 它以后就是我们Rust内核的启动代码。但首先它还是在32位模式，它就做一件事：打印 `\(^o^)/` 颜文字到屏幕左上角。
 
-```x86asm
+```asm
 .section .text, "ax"
 .intel_syntax noprefix
 .code32

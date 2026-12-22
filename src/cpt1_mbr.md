@@ -30,7 +30,7 @@ BIOS负责在启动的早期初始化各种设备（时钟、定时器、串口�
 
 试试！假如不提供什么参数，直接运行QEMU的话，就可以看到在BIOS阶段因为找不到启动磁盘而报错了。
 
-```shellscript
+```bash
 qemu-system-x86_64
 ```
 
@@ -50,7 +50,7 @@ qemu-system-x86_64
 
 试试！搞一个简单的MBR出来，放在 `src/asm/mbr.asm` 里：它什么都不做，就挂在那里。我们需要指定输出的机器码是16位的，因为MBR是在16位模式下运行的（历史原因）。
 
-```x86asm
+```asm
 .section .text.mbr.entry
 .globl _start
 .intel_syntax noprefix
@@ -64,6 +64,8 @@ _start:
 ```
 
 最后我们写个Makefile给它编译出可执行映像来：编译出`mbr.bin`，然后创建一个镜像文件，将MBR写入第0个扇区。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```makefile
 BUILD = build
@@ -107,6 +109,8 @@ clean:
 	rm -rf $(BUILD)
 ```
 
+{% endcode %}
+
 好的！`make run`后，现在它应该挂在 `Booting from Hard Disk` 里，不再提示找不到启动设备了。
 
 对于其他架构的电脑（比如M系列MacBook），记得加交叉编译前缀：`make run PREFIX=x86_64-elf-`
@@ -137,7 +141,7 @@ clean:
 * `LOADER_SECTOR_SIZE` 是BL的大小。
 * `LOADER_SEGMENT:LOADER_OFFSET` 是BL被加载到的地址，我们将会跳转到那里去。
 
-```x86asm
+```asm
 .intel_syntax noprefix
 .code16
 
@@ -154,7 +158,7 @@ clean:
 
 首先我们修改启动代码，初始化各种段寄存器：
 
-```x86asm
+```asm
 _start:
     cli
     xor ax, ax
@@ -173,7 +177,7 @@ _start:
 
 BIOS会将启动磁盘号写入 `dl` 寄存器，在中断中它可能会被修改。因此我们先把它保存到一个安全的地方：
 
-```x86asm
+```asm
 _start:
     cli
     xor ax, ax
@@ -197,7 +201,9 @@ boot_drive:
 * `dl` ：存放待读的驱动器号；
 * `si` ：存放一个叫做磁盘地址包（DAP）的数据结构，BIOS中断会按它读取磁盘并加载到指定位置。
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 _start:
     /* setup segment and save boot drive... */
     
@@ -220,13 +226,17 @@ dap:
     .quad LOADER_SECTOR_BASE    /* starting LBA */
 ```
 
+{% endcode %}
+
 BIOS中断可能会修改我们的数据段。因此我们还原回来。
 
 中断会根据加载结果设置进位标志 `cf` ，这个标志位在 `eflags` 寄存器里面。用51单片机的话来说——这个寄存器就相当于程序状态字 `psw` ，存放各种表征指令运行结果的标志位，以供程序判别用。
 
 当调用完毕时，若 `cf` 位为0，代表执行成功；1表示执行失败了。此时我们在显示器输出一段信息，防止失败了我们都不知道：
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 _start:
     /* setup segment, save boot drive and int 0x13... */
     
@@ -259,9 +269,11 @@ error_msg:
     .asciz "Disk read error"
 ```
 
+{% endcode %}
+
 最后一步：带着我们的启动磁盘跳转到BL：
 
-```x86asm
+```asm
 _start:
     /* ... */
     /* Pass the boot drive on and transfer control to the bootloader. */
@@ -271,7 +283,7 @@ _start:
 
 最后！最后！最后！别忘了签名：
 
-```x86asm
+```asm
 /* MBR signature, required by the BIOS at offset 510. */
 .org 510
 .word 0xaa55
@@ -282,7 +294,9 @@ _start:
 
 这段代码的作用：在屏幕左上角显示一个白底黑字的 `BL` ：
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 .intel_syntax noprefix
 .code16
 
@@ -326,6 +340,8 @@ halt:
 
 ```
 
+{% endcode %}
+
 ### Makefile
 
 最后我们把BL的构建也加入到Makefile里去。我们使用 `dd` 命令将BL写入镜像文件的第1个扇区。
@@ -353,7 +369,7 @@ $(BUILD)/bl.bin: $(BUILD)/bl.o
 
 用M系列MacBook的童鞋们记得加前缀：
 
-```shellscript
+```bash
 make run PREFIX=x86_64-elf-
 ```
 

@@ -62,13 +62,15 @@ pic8259 = "0.11.0"
 * 接下来通过 `write_masks` 屏蔽掉除了键盘中断以外的所有中断。
 
 
-> [!warn] 不屏蔽其他中断会怎样呢？
-> 
-> 如果不屏蔽其他中断，那么当打开中断的那一刻，你就会发现内核因为Double Fault而立刻panic了。
-> 
-> 为什么会这样呢，因为当我们在BIOS里面的时候，被初始化的外设不只是键盘，还有定时器等等外设，BIOS也要用它们与外设进行通信的。
-> 
-> 我们现在除了键盘以外什么外部中断都没有配置，但是定时器在BIOS里面是默认启用的。CPU找不到定时器中断处理程序，然后……你懂的：）
+{% hint style="warning" %}
+**不屏蔽其他中断会怎样呢？**
+
+如果不屏蔽其他中断，那么当打开中断的那一刻，你就会发现内核因为Double Fault而立刻panic了。
+
+为什么会这样呢，因为当我们在BIOS里面的时候，被初始化的外设不只是键盘，还有定时器等等外设，BIOS也要用它们与外设进行通信的。
+
+我们现在除了键盘以外什么外部中断都没有配置，但是定时器在BIOS里面是默认启用的。CPU找不到定时器中断处理程序，然后……你懂的：）
+{% endhint %}
 
 
 ```rust
@@ -134,6 +136,8 @@ pub static KEYBOARD_RX_QUEUE: spin::Mutex<heapless::Deque<u8, KEYBOARD_RX_QUEUE_
 * 尝试将扫描码放到缓冲区的队尾。如果缓冲区已满，扫描码会丢失。
 * 最后记得通知一下PIC：键盘中断处理完毕。[不然PIC还会以为我们还在处理中断，下一个键盘中断是处理不了的](https://os.phil-opp.com/zh-CN/hardware-interrupts/#jie-shu-zhong-duan)。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/traps/interrupts.rs
 use x86_64::structures::idt::InterruptStackFrame;
@@ -157,7 +161,11 @@ pub extern "x86-interrupt" fn on_keyboard_interrupt(_frame: InterruptStackFrame)
 
 ```
 
+{% endcode %}
+
 最后别忘了在IDT中添加键盘中断的条目。键盘中断对应的是33号中断，但我们不要把它硬编码进去；我们用一个枚举来存特定的中断号。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/traps/mod.rs
@@ -185,6 +193,8 @@ static IDT: spin::LazyLock<InterruptDescriptorTable> = spin::LazyLock::new(|| {
     idt
 });
 ```
+
+{% endcode %}
 
 ### 试试键盘输入
 
@@ -268,6 +278,8 @@ pc-keyboard = "0.9.0"
 
 为了实现扫描码转义，我们实现一个能将扫描码转换为字符的函数。这段代码是仿照 blog_os 写的，只不过把扫描码转义的逻辑放到了主函数里面。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/dev/keyboard/mod.rs
 use pc_keyboard::{DecodedKey, HandleControl, PS2Keyboard, ScancodeSet1, layouts};
@@ -297,9 +309,13 @@ pub fn try_decode_scancode(sc: u8) -> Option<char> {
 
 ```
 
+{% endcode %}
+
 最后我们修改主函数，试试读取到扫描码以后把它对应的字符输出到显示器上！
 
 为了节约一点计算机资源，如果没有键盘输入，我们就用一个 `hlt` 指令等待有中断在继续进行。这样，我们就不用每次都暴力轮询键盘缓冲区了。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 pub extern "C" fn main() {
@@ -323,6 +339,8 @@ pub extern "C" fn main() {
     }
 }
 ```
+
+{% endcode %}
 
 试一试！尝试在键盘上输入一些什么东西：
 
@@ -378,6 +396,8 @@ pub fn try_decode_scancode(sc: u8) -> Option<Key> {
 - 按下退格键实现发送一个 `\b` 字符，同时终端后退一格；
 - 按下方向键移动VGA显示器上的光标；
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 pub extern "C" fn main() {
     // vga init, traps init and print hello world...
@@ -402,6 +422,8 @@ pub extern "C" fn main() {
     }
 }
 ```
+
+{% endcode %}
 
 ### 退格键动作
 

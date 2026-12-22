@@ -46,6 +46,8 @@ pub const VMALLOC_ZONE_END: VirtAddr = VirtAddr::new(0xFFFF_F001_0000_0000);
 
 我们定义一个动态位图 `Bitmap` 结构，它除了初始化以外和静态位图 `StaticBitmap` 的操作没有区别。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/mem/bitmap.rs
 use alloc::{vec, vec::Vec};
@@ -69,6 +71,8 @@ impl Bitmap {
 }
 ```
 
+{% endcode %}
+
 ## 虚拟页帧分配器
 
 虚拟页帧分配器的逻辑，几乎完全可以从物理页帧分配器的逻辑照搬过来：
@@ -78,6 +82,8 @@ impl Bitmap {
 - 新建一个字段 `guard`：这里是一些保护页，和内核栈保护页的原理一样——如果我们是给内核任务分配栈空间的情况，我们可以用它捕获任务栈溢出。
 
 初始化照例：指定首地址和尾地址，然后计算位图大小，初始化位图。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/mem/virt/framealloc.rs
@@ -114,12 +120,16 @@ pub fn init() {
 }
 ```
 
+{% endcode %}
+
 ### 分配虚拟页帧
 
 逻辑和物理页帧一样：在位图里面找连续 `n+1` 个没被分配的帧。为什么是 `n+1` 个而不是 `n` 个呢，因为还有个保护页呢。
 
 与物理页帧不同：找到后：记录保护页，然后把保护页后的那个可用虚拟帧的首地址返回出去。
 
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/mem/virt/framealloc.rs
@@ -147,6 +157,8 @@ pub fn alloc_frames(n: usize) -> Option<VirtAddr> {
 }
 ```
 
+{% endcode %}
+
 你可能会问一个问题：这代码不是只分配出来了虚拟页帧吗？为什么没有物理页帧的映射的步骤呢？
 
 这里我打算实现一个懒加载的物理页帧分配，下文会讲：
@@ -160,6 +172,8 @@ pub fn alloc_frames(n: usize) -> Option<VirtAddr> {
 
 - 找分配出来的虚拟页帧首地址对应的是哪个帧，然后清空位图——注意：因为我们分配的时候是先分配1个保护页再分配整个虚拟帧的，因此我们需要把对应的位图索引前移，以连同保护页一起释放掉。
 - 最后撤掉这段范围内映射的物理页帧。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/mem/virt/framealloc.rs
@@ -195,6 +209,8 @@ pub fn dealloc_frames(va: VirtAddr, n: usize) -> Option<()> {
     Some(())
 }
 ```
+
+{% endcode %}
 
 ## Page Fault与懒加载页帧
 
@@ -237,6 +253,8 @@ pub extern "x86-interrupt" fn on_page_fault(frame: InterruptStackFrame, err: Pag
 - 如果访问的是保护页→以后有了任务之后，我们需要把异常的任务清除掉。现在我们只能kernel panic；
 - 访问的是被分出去的虚拟页帧→给它分配一个物理页帧。为了简单起见，分配不出来直接kernel panic。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/mem/virt/framealloc.rs
 /// Services a not-present fault on an allocated pool page by mapping a fresh
@@ -263,6 +281,8 @@ pub fn handle_fault(va: VirtAddr) {
 }
 
 ```
+
+{% endcode %}
 
 ## 建立与撤掉物理页帧映射
 
@@ -324,6 +344,8 @@ unsafe impl FrameAllocator<Size4KiB> for GlobalFrameAllocator {
 - `unmap` 用于拆除 `va` 处的虚拟映射；
 - `is_mapped()` 用于判断 `va` 有没有被映射。在拆除页帧的时候会用它判断是否需要把分配的物理页帧还回去。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 /// The boot direct map reaches every page table, so no recursive mapping is
 /// needed to walk them.
@@ -365,6 +387,8 @@ pub fn unmap(va: VirtAddr) -> PhysFrame {
 }
 
 ```
+
+{% endcode %}
 
 ## 下一步？
 

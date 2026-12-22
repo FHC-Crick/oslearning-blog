@@ -49,6 +49,8 @@ Rust的线程安全特性能够最大程度地减少数据竞争的产生。但�
 但显然很难达到预期，输出会不按顺序（比如 `0,1,2,2,4,4...` ）。多运行几次看看，你会发现每次的结果都不同：）
 
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 use std::{cell::UnsafeCell, time::Duration};
 
@@ -83,6 +85,8 @@ fn main() {
     timer_thread.join().unwrap();
 }
 ```
+
+{% endcode %}
 
 为什么会出现不按顺序的情况呢，因为实际上 `*cnt += 1` 可以分成三个操作：读 `*cnt`，加一，写回去。写过汇编的同学们都知道，（在没有优化的情况下）它们至少会对应3条汇编指令——读内存，加，写内存。
 
@@ -167,6 +171,8 @@ Rust中有一个 `Atomic<T>` 类型实现了原子操作的封装。同时还自
 
 试试！这段代码是可以运行的，它应该能够实现预期的两个数一组的输出了。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 use std::{sync::atomic::{AtomicUsize, Ordering}, time::Duration};
 
@@ -195,6 +201,8 @@ fn main() {
 }
 
 ```
+
+{% endcode %}
 
 ### 内存顺序
 
@@ -322,6 +330,8 @@ static TASK_PARKED_QUEUE: spin::Mutex<Vec<TaskPtr>> = spin::Mutex::new(Vec::new(
 
 阻塞操作：当前任务丢到阻塞队列，然后调度下一个任务。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 pub fn park() {
     let cur = current_task();
@@ -346,6 +356,8 @@ pub fn park() {
     unsafe { switch_context(&mut (*cur).context, &(*next).context, next) };
 }
 ```
+
+{% endcode %}
 
 解除阻塞操作：尝试去找阻塞队列有没有那个任务，如果有，丢到就绪队列里。
 
@@ -388,6 +400,8 @@ pub fn unpark(task: *mut Task) {
 
 试试！我们创建一个生产者——消费者实例：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 use crate::sync::semaphore::Semaphore;
 const BUF_CAP: usize = 4;
@@ -425,6 +439,8 @@ fn consumer(_args: TaskArgs) -> ! {
     sched::exit(0);
 }
 ```
+
+{% endcode %}
 
 在主函数中召唤这两个任务！我们定义了一个容量为4的缓冲区，生产者每隔0.5s（50ticks）放一个数据，消费者每隔1s拿一个数据。
 

@@ -65,6 +65,8 @@ pub extern "C" fn main() {
 
 运行，它应该出现 分页错误（PF）→ Double Fault，而不是陷入无尽重启循环，在我们的DF异常里面panic掉了。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```
 double fault
 frame: InterruptStackFrame {
@@ -89,6 +91,8 @@ frame: InterruptStackFrame {
 panicked at src/traps/exceptions.rs:13:5:
 double fault occurred, giving up.
 ```
+
+{% endcode %}
 
 ## 妥善处理DF异常，防止三重故障
 
@@ -230,7 +234,7 @@ pub extern "C" fn main() {
 
 把runner的最后一行改成这样，就只是加个一个 `-no-reboot` 参数而已。
 
-```sh
+```bash
 # -no-reboot: exit on triple fault instead of looping through the BIOS reset.
 exec qemu-system-x86_64 -m 512 -serial mon:stdio -vga std -no-reboot \
     -drive file="$img",format=raw,if=ide "$@"

@@ -11,6 +11,8 @@
 - 从内存映射中找到内核首地址 `0x100000` 所在的那一段的内存范围；并假设那一段是可用内存；如果不可用，那我们加载内核到这里怎么说得通呢：）
 - 开两个变量记录可用内存区域：从内核的尾部直到内存尾部都归物理页帧分配器所有。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/mem/mod.rs
 use crate::{
@@ -61,11 +63,15 @@ fn parse_mem_info() {
 }
 ```
 
+{% endcode %}
+
 在链接器脚本 `linker.ld` 中的尾部的所有段的最后，加一个标识符 `kernel_end` 表示内核的尾地址。
 
 这里有坑！`kernel_end` 是虚拟地址，我们需要把它转换为物理地址。这两种地址混用会出panic的。
 
-```linker
+{% code title="linker.ld" %}
+
+```c
 SECTIONS
 {
     // ...
@@ -84,6 +90,8 @@ SECTIONS
     }
 }
 ```
+
+{% endcode %}
 
 如果一切顺利，应该看到输出类似于这样的东西：
 
@@ -149,6 +157,8 @@ impl StaticBitmap {
 
 为了实现位图的访问和修改，我们实现能够获取、置位和复位某个位的函数。如果失败（索引越界），就返回一个 `None` 。代码应该很好理解：）
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 impl StaticBitmap {
      pub fn get_bit(&self, n: usize) -> Option<bool> {
@@ -181,6 +191,8 @@ impl StaticBitmap {
     }
 }
 ```
+
+{% endcode %}
 
 此外还实现了一个置位和清零多个位的函数，这些函数在分配内存的时候有用：
 
@@ -240,6 +252,8 @@ pub struct PhysFrameAllocator {
 
 当然整个初始化函数也是 `unsafe` 的——我们必须保证给定的内存区间真的是没有被使用的。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 use crate::mem::{
     PAGE_SIZE_4KIB, bitmap::StaticBitmap, phys_to_virt
@@ -270,6 +284,8 @@ impl PhysFrameAllocator {
     }
 }
 ```
+
+{% endcode %}
 
 最后提供一个全局初始化接口：初始化整个可用内存范围为页帧分配器所用。
 
@@ -302,6 +318,8 @@ pub fn init() {
 
 这里返回的是一个物理页帧的套壳，直接访问它可以得到分配的物理页帧的首个页帧号——下文会说。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 /// Allocates `n` contiguous fresh (zeroed) frames. The frames are returned on
 /// drop of the wrapper; use `Deref` to reach the underlying range.
@@ -333,7 +351,11 @@ pub fn alloc_frames(n: usize) -> Option<RaiiPhysFrameRange> {
 }
 ```
 
+{% endcode %}
+
 释放的逻辑也很清楚，和分配是同理的：根据给定的首帧页帧号找到对应的位图索引，然后把那块位图区域全都清零。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 /// Frees `n` frames starting at `first`. Fails for a frame outside the managed
@@ -359,6 +381,8 @@ fn dealloc_frames(first: PhysFrame, n: usize) -> Option<()> {
 }
 ```
 
+{% endcode %}
+
 ### 套RAII壳，实现自动释放页帧
 
 我们知道Rust是一个内存安全的语言——它在编译器层面会自动将未使用的内存释放，这样我们就不用担心我们用完了内存忘记释放了。
@@ -368,6 +392,8 @@ fn dealloc_frames(first: PhysFrame, n: usize) -> Option<()> {
 - 在初始化的过程中，我们定义一个RAII壳 `RaiiPhysFrameRange`，它是 `x86_64::structures::paging::frame::PhysFrameRange` 的包装；
 - 我们实现了 `Deref` 特性，这样我们就可以直接把它当 `PhysFrameRange` 而不用再显式写一个 getter 了；
 - 我们实现了 `Drop` 特性，它允许编译器在页帧使用完毕时自动释放它。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 /// RAII wrapper for a range of allocated frames: freed when dropped.
@@ -392,6 +418,8 @@ impl Drop for RaiiPhysFrameRange {
 }
 
 ```
+
+{% endcode %}
 
 ## 冒烟测试
 
@@ -473,6 +501,8 @@ build-std = ["core", "compiler_builtins", "alloc"]
 
 唯一需要注意的是：直接访问堆内存必须通过 `HEAP_CONTAINER`而不是 `frames_for_heap` 变量了，不然Rust的所有权系统不会让编译通过的：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/mem/phys/heap.rs
 use alloc::boxed::Box;
@@ -509,9 +539,13 @@ pub fn init() {
 }
 ```
 
+{% endcode %}
+
 真正的冒烟测试！我们试试使用一些动态类型看看：
 
 预期结果：所有 `assert` 全部通过。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 fn smoke_test() {
@@ -535,3 +569,5 @@ fn smoke_test() {
     println!("heap smoke test passed");
 }
 ```
+
+{% endcode %}

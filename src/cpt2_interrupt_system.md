@@ -105,13 +105,15 @@ pub struct InterruptDescriptorTable {
 每一个条目 `Entry` 表示一个中断描述符，它的每一个字段是按照[IDT的内存布局](#zhong-duan-miao-shu-fu-biao-idt)排列的。此外，`Entry` 是一个泛型类，它可以将任意符合中断ABI调用的中断处理函数包装成一个IDT条目。
 
 
-> [!hint] 这个 `PhantomData<T>` 是什么东西呢？
-> 
-> [Rustonomicon](https://doc.rust-lang.net.cn/nomicon/phantom-data.html) 上是这么说的，当遇到以下情况时，用 `PhantomData<T>`：
->
-> > 在处理 `unsafe` 代码时，我们经常会遇到这样的情况：类型或生命周期在逻辑上与结构体关联，但实际上并不是其字段的一部分。这最常发生在生命周期上。
->
-> 对于这个 `Entry` 来说，这个结构体里面定义了一个泛型 `F`，但它却没有存储函数的入口信息。如果扒一下源代码，看看中断处理函数是如何传入给 `Entry` 的，可以发现它只是将处理函数转换成地址，然后设置各个IDT条目，没有存储函数的本体——因此这里用 `PhantomData` 是合理的。
+{% hint style="success" %}
+**这个 `PhantomData<T>` 是什么东西呢？**
+
+[Rustonomicon](https://doc.rust-lang.net.cn/nomicon/phantom-data.html) 上是这么说的，当遇到以下情况时，用 `PhantomData<T>`：
+
+> 在处理 `unsafe` 代码时，我们经常会遇到这样的情况：类型或生命周期在逻辑上与结构体关联，但实际上并不是其字段的一部分。这最常发生在生命周期上。
+
+对于这个 `Entry` 来说，这个结构体里面定义了一个泛型 `F`，但它却没有存储函数的入口信息。如果扒一下源代码，看看中断处理函数是如何传入给 `Entry` 的，可以发现它只是将处理函数转换成地址，然后设置各个IDT条目，没有存储函数的本体——因此这里用 `PhantomData` 是合理的。
+{% endhint %}
 
 
 ```rust

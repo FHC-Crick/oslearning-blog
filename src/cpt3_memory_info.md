@@ -41,7 +41,7 @@ BIOS中断返回的内存布局是一个结构体，每一个字段的意义如�
 
 首先我们开一块区域来存我们的启动信息区域，这地方不仅是内存信息，以后其他信息也都放在这里。
 
-```x86asm
+```asm
 .equ BOOT_INFO_SIZE, 2048
 
 /* Boot information area reserved for the kernel.  It sits after the loader
@@ -69,7 +69,9 @@ boot_info:
 | `u8`    | `reserved`     | 保留                         |
 | `&[u8]` | `payload`      | 有效字节（负载）。目前它只存BIOS给我们的内存布局 |
 
-```x86asm
+{% code expandable="true" lineNumbers="true" %}
+
+```asm
 query_memory:
     xor ax, ax
     mov ds, ax
@@ -125,9 +127,11 @@ query_memory:
     ret
 ```
 
+{% endcode %}
+
 为了让内核知道我们的启动信息放哪里，我们用 `ebx` 寄存器存下启动信息区域的首地址，并带着它跳转到内核：
 
-```x86asm
+```asm
 .code32
 code32_entry:
     /* Setup segment and load kernel... */
@@ -141,7 +145,7 @@ code32_entry:
 
 最后，我们需要修改 `main` 函数的签名，以接收我们的启动信息首地址：
 
-```x86asm
+```asm
 long_mode_entry:
     /* Drop ID-mapping, init serial and print hello world... */
 
@@ -212,6 +216,8 @@ impl core::fmt::Debug for MemoryRegion {
 
 反正我用到的就这两个，不知道其他的有没有意义（）
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
@@ -240,6 +246,8 @@ impl MemoryRegionType {
     }
 }
 ```
+
+{% endcode %}
 
 ### 初始化内存区域
 
@@ -287,6 +295,8 @@ impl MemoryRegion {
 
 我们为我们的内存信息区域创建一个迭代器：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 pub struct MemoryRegionIterator {
     current: VirtAddr,
@@ -319,6 +329,8 @@ impl Iterator for MemoryRegionIterator {
 
 ```
 
+{% endcode %}
+
 ## 试试读取内存信息
 
 万事俱备只欠东风。我们新开一个 `mem` 模块，这里我们将存放各种内存管理相关的函数：
@@ -331,6 +343,8 @@ impl Iterator for MemoryRegionIterator {
 我们遍历每个内存区域看看！在这段代码中，我们直接跳转到启动信息的负载区域直接去读内存布局了。
 
 如果以后我们在启动信息里面加了更多的字段，这段代码就要改。其实就是我懒（笑）
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/mem/mod.rs
@@ -356,6 +370,8 @@ fn parse_mem_info() {
 }
 
 ```
+
+{% endcode %}
 
 在主函数调用它，应该输出类似于这样的结果：可用内存可能随着QEMU配置的不同而变化。
 

@@ -50,6 +50,8 @@ pub fn init() {
 
 为了能够实现定时器中断，我们在中断描述符表IDT里面新增一个定时器中断的条目：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/traps/mod.rs
 #[repr(u8)]
@@ -73,6 +75,8 @@ static IDT: LazyLock<InterruptDescriptorTable> = LazyLock::new(|| {
     idt
 });
 ```
+
+{% endcode %}
 
 最后还要修改PIC的初始化函数，把定时器的中断给放出来，不然定时器中断触发不了的：
 

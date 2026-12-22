@@ -6,15 +6,17 @@
 
 我们打算新开一个 `oslearning-userspace` crate来存储各种用户态程序。但这次不同——这个crate里面的程序都需要有OS环境（比如说，Linux或者我们自己的内核）。
 
-```sh
+```bash
 cargo new oslearning-userspace
 ```
 
 然后，我们需要按照 [独立式可执行文件](./cpt1_freestanding_exec.md) 这一文章中的方法，构建出一个至少可用的独立可执行程序出来。
 
-> [!warning] 注意
-> 
-> 本章的代码编译可以跨平台，但是只能在Linux x86\_64上执行。
+{% hint style="warning" %}
+**注意**
+
+本章的代码编译可以跨平台，但是只能在Linux x86\_64上执行。
+{% endhint %}
 
 ## 用 `cargo` 构建多个二进制文件
 
@@ -49,6 +51,8 @@ cargo new oslearning-userspace
 我们现在的用户空间项目编译出来的不再是一个可执行文件，而是多个可执行文件了。为了给各个程序提供共享的代码（系统调用指令、以及各种系统调用的封装）等，我们可以开一个库给各个可执行文件用。
 
 我们在 `src/lib.rs` 里面添加共享代码。还是和独立式可执行程序一样：`#![no_std]`、`#![no_main]` 和一个panic handler：
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/lib.rs
@@ -88,9 +92,13 @@ fn panic_handler(info: &core::panic::PanicInfo) -> ! {
 }
 ```
 
+{% endcode %}
+
 ### 再一次找回 `println!`
 
 第一章我们就用一个 `Print` 框架把 `println!` 宏找回来了。我们这里再贴一遍它的代码：
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/print.rs
@@ -117,6 +125,8 @@ macro_rules! println {
     ($($arg:tt)*) => ($crate::print!("{}\n", format_args!($($arg)*)));
 }
 ```
+
+{% endcode %}
 
 ### 封装系统调用
 
@@ -232,7 +242,7 @@ pub extern "C" fn _start() -> ! {
 
 试试！但当我们兴冲冲地 `cargo run` 时，它报错了：
 
-```sh
+```bash
 $ cargo run
 error: `cargo run` could not determine which binary to run. Use the `--bin` option to specify a binary, or the `default-run` manifest key.
 available binaries: fib, helloworld, ring3hlt, segfault
@@ -240,7 +250,7 @@ available binaries: fib, helloworld, ring3hlt, segfault
 
 这是因为我们编译出了好几个可执行程序，`cargo` 不知道我们要运行哪个了。因此，我们显式指定要运行哪个可执行程序：
 
-```sh
+```bash
 $ cargo run --bin helloworld
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
      Running `target/x86_64-unknown-none/debug/helloworld`
@@ -249,7 +259,7 @@ Hello world
 
 同理，我们可以运行另外两个程序。预期结果：除了 `helloworld` 和 `fib` 剩下两个全部段错误。运行结果就不全部贴出来了：）
 
-```sh
+```bash
 $ cargo run --bin segfault
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
      Running `target/x86_64-unknown-none/debug/segfault`

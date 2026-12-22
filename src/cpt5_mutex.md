@@ -53,6 +53,8 @@ impl<T> Mutex<T> {
 
 为了更方便地访问内部数据，以及贯彻RAII（资源获取即初始化）的思想，我们给数据套一层保护壳 `MutexGuard`，这样带锁的变量在离开作用域时就会自动解锁了。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 pub struct MutexGuard<'a, T> {
     mutex: &'a Mutex<T>,
@@ -78,6 +80,8 @@ impl<T> Drop for MutexGuard<'_, T> {
     }
 }
 ```
+
+{% endcode %}
 
 
 ## 试试互斥锁
@@ -107,6 +111,8 @@ static BUFFER: Mutex<VecDeque<u8>> = Mutex::new(VecDeque::new());
 - 定义一个“筷子”数组，每个“筷子”是一个互斥量，表示一个筷子只有一名哲学家能持有。
 - 防死锁限流：我们定义一个信号量 `SEM_MAX_CHOPSTICK_HOLDERS`，表示最多只能有 `N - 1` 个哲学家拿筷子。如果不这样做，某个时刻正好每个哲学家都拿一根筷子，恰好都在等第二根——这样就死锁了。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 const NR_PHILOSOPHERS: usize = 5;
 const SEM_MAX_CHOPSTICK_HOLDERS: Semaphore = Semaphore::new(NR_PHILOSOPHERS - 1);
@@ -135,6 +141,8 @@ fn philosophers_generator_task(_args: TaskArgs) -> ! {
     task::sched::exit(0);
 }
 ```
+
+{% endcode %}
 
 这里有个坑：我们是在任务中召唤（`spawn`）任务，如果任务生成的过程中被调度打断（`spawn` 函数是需要取就绪队列的锁的），那么在第一次定时器中断调度时就死锁了。
 

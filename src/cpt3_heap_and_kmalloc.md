@@ -132,6 +132,8 @@ Bump分配器做了几件事：
 	- 剩余的内存不能满足 `layout.align()` 的对齐要求；
 	- `next` 跑出堆内存区域了；
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 use core::alloc::GlobalAlloc;
 
@@ -159,6 +161,8 @@ unsafe impl GlobalAlloc for BumpAllocator {
     }
 }
 ```
+
+{% endcode %}
 
 试试！将我们的内存分配器指向刚刚的Bump分配器。预期结果：更换前后一切正常，smoke test依旧通过。
 
@@ -224,6 +228,8 @@ pub type SplitBumpAllocator = SpinLocked<SplitBumpAllocatorMeta>;
 - 将可用内存平均分为 `MEMPOOLS_CNT` 个内存池；
 - 设置每个内存池的首地址和大小，然后初始化Bump指针为首地址。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 impl Pool {
     const EMPTY: Self = Self { next: 0, start: 0, end: 0 };
@@ -253,6 +259,8 @@ impl SplitBumpAllocator {
 }
 ```
 
+{% endcode %}
+
 ### 定义一个内存池
 
 一个内存池由以下字段描述：首地址、大小，以及用于Bump分配的 `next` 指针。
@@ -267,6 +275,8 @@ struct Pool {
 ```
 
 对于一个内存池，我们也仿照 `GlobalAlloc` 的trait来实现Bump分配器。它与原始的Bump分配几乎没有任何区别。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 impl Pool {
@@ -290,6 +300,8 @@ impl Pool {
     }
 }
 ```
+
+{% endcode %}
 
 有时会出现内存池本身的大小都容纳不下分配请求的情况。我们提供一个函数来判断内存池本身能否容下一个请求：
 
@@ -318,6 +330,8 @@ impl Pool {
 
 - 尝试遍历所有内存池，并通过修改 `next` 为开头的方式回收内存池里的所有可用内存；
 - 回收过以后，再次尝试内存分配。再分不出来就是真分不出来了。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 unsafe impl GlobalAlloc for SplitBumpAllocator {
@@ -351,6 +365,8 @@ unsafe impl GlobalAlloc for SplitBumpAllocator {
 }
 ```
 
+{% endcode %}
+
 ## 固定块大小分配器
 
 既然我们能够将内存分成若干个大小的内存块，那我们为什么不干脆直接管理这些内存块呢？
@@ -370,6 +386,8 @@ pub mod fixedblock;
 
 - 位图本身要占用一部分内存；
 - 由于分出来的地址是块的首地址，如果一个未被使用的内存属于一个已经被分出去的块，那么这段未被使用的内存在块被释放之前都不可用，也就是说这样会丢掉一部分内存（产生了内部碎片）。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/mem/phys/heapalloc/fixedblock.rs
@@ -414,6 +432,8 @@ impl FixedBlockAllocator {
 }
 ```
 
+{% endcode %}
+
 分配逻辑和物理页帧一样：
 
 - 根据 `layout` 的大小计算出占用的块数；
@@ -447,6 +467,8 @@ unsafe impl GlobalAlloc for FixedBlockAllocator {
 - 根据首地址和 `layout` 的大小计算出块首地址和大小；
 - 将那区域的位图全部清空，标记为未被使用。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 unsafe impl GlobalAlloc for FixedBlockAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
@@ -469,3 +491,5 @@ unsafe impl GlobalAlloc for FixedBlockAllocator {
 }
 
 ```
+
+{% endcode %}

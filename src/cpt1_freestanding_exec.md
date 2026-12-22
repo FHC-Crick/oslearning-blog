@@ -6,7 +6,7 @@
 
 我们用cargo新开一个项目 `oslearning` 文件夹，来放下项目里面用到的东西。它会自动给我们生成一个最简单的Hello world示例。我们直接 `cargo run` 就会输出Hello world!来。
 
-```sh
+```bash
 cargo new oslearning
 cd oslearning
 cargo run
@@ -23,7 +23,7 @@ Hello, world!
 
 让我们看看cargo生成的项目里都有什么：
 
-```sh
+```bash
 $ tree
 .
 ├── Cargo.lock
@@ -211,6 +211,8 @@ fn panic_handler(_info: &core::panic::PanicInfo) -> ! {
 
 这里有个坑，系统调用可能会破坏 `rcx` 和 `r11` 两个寄存器，因此我们使用 `lateout` 参数来保护这两个寄存器。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/main.rs
 use core::arch::asm;
@@ -235,6 +237,8 @@ pub fn syscall(nr_syscall: usize, args: [usize; 6]) -> isize {
     ret
 }
 ```
+
+{% endcode %}
 
 最后在主函数（不对，应该叫做 `_start` 了：）中，调用Linux的60号调用 `sys_exit(status)` 让它正常退出：
 
@@ -266,6 +270,8 @@ mod print;
 在这里搭建一个通用的 `Printer` 框架，同时定义两个输出宏。我们只需要修改 `Printer::write_byte` 这个输出字节的函数，就可以用这个框架调用输出宏了：）
 
 为了节省时间，这里就不详细叙述这段代码的原理了，拿去直接复制即可。如果想了解具体原理，可以参考[这个链接](https://os.phil-opp.com/zh-CN/vga-text-mode/#println-hong)。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/print.rs
@@ -300,6 +306,8 @@ macro_rules! println {
     ($($arg:tt)*) => ($crate::print!("{}\r\n", format_args!($($arg)*)));
 }
 ```
+
+{% endcode %}
 
 ### 将独立可执行代码接入`print`框架
 
@@ -348,6 +356,8 @@ cargo run，结果又段错误了：
 
 问了AI大人一通后，发现我们的可执行文件实际上是一个位置无关程序（Position-Independent Executable）：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```text
 $ readelf -h target/x86_64-unknown-none/debug/oslearning
 ELF 头：
@@ -372,6 +382,8 @@ ELF 头：
   Section header string table index: 23
 
 ```
+
+{% endcode %}
 
 位置无关可执行程序（PIE）主要是用于共享库中，起始地址一般都是0。这样，内核就可以在共享库加载的过程中，动态地调整每一个共享库被加载到哪个内存地址，而不用担心加载后库使用的内存地址是否会改变。
 

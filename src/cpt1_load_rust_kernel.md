@@ -47,6 +47,8 @@ impl Printer {
 
 为了实现方便，我们新开一个`dev`模块，在 mod.rs 里存放与端口相关操作的汇编代码的封装：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/dev/mod.rs
 pub unsafe fn inb(port: u16) -> u8 {
@@ -74,6 +76,8 @@ pub unsafe fn outb(port: u16, value: u8) {
 }
 ```
 
+{% endcode %}
+
 随后，我们把启动代码中轮询串口输出缓冲并输出字节的逻辑搬过来：
 
 ```rust
@@ -99,7 +103,7 @@ impl Printer {
 * 关闭所有中断并初始化串口；
 * 进入Rust的世界！在进入前和返回后都会输出一段提示信息。
 
-```x86asm
+```asm
 .code64
 long_mode_entry:
     /* Drop ID-mapping, print banner, serial init and print hello world */
@@ -124,6 +128,8 @@ halt:
 接下来我们重新整理一个新的 `main.rs` 代码，应用我们的启动代码。我们使用 `global_asm!` 宏来引入我们的启动代码。
 
 现在我们的启动代码直接包含在主模块里面，编译Rust的时候会自动包含它。这样就不用再重新用GNU as再编译一次启动代码了。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/main.rs
@@ -150,6 +156,8 @@ fn panic_handler(info: &core::panic::PanicInfo) -> ! {
 }
 ```
 
+{% endcode %}
+
 最后修改 `.cargo/config.toml`，将我们的链接器代码提供给编译器：
 
 ```toml
@@ -161,6 +169,8 @@ rustflags = ["-C", "relocation-model=static", "-C", "link-arg=-no-pie", "-C", "l
 ```
 
 最后`cargo build`，就可以得到真正的可执行内核了！
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```
 $ cargo build
@@ -188,22 +198,25 @@ ELF 头：
 
 ```
 
+{% endcode %}
 
-> [!hint] 
-> 编译器可能会报这警告：
-> 
-> ```
-> warning: avoid using `.intel_syntax`, Intel syntax is the default
-> --> src/main.rs:7:25
->   |
-> 7 | core::arch::global_asm!(include_str!("asm/startup.asm"));
->   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->   |
->   = note: `#[warn(bad_asm_style)]` on by default
-> 
->```
->
-> 这是因为GNU as默认采用的是AT\&T语法，Rust的汇编器默认用的是Intel语法。消除这个警告很简单，把启动代码的 `.intel_syntax noprefix` 这句话删掉即可。
+
+{% hint style="success" %}
+编译器可能会报这警告：
+
+```
+warning: avoid using `.intel_syntax`, Intel syntax is the default
+--> src/main.rs:7:25
+  |
+7 | core::arch::global_asm!(include_str!("asm/startup.asm"));
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(bad_asm_style)]` on by default
+
+```
+
+这是因为GNU as默认采用的是AT\&T语法，Rust的汇编器默认用的是Intel语法。消除这个警告很简单，把启动代码的 `.intel_syntax noprefix` 这句话删掉即可。
+{% endhint %}
 
 
 ## 添加cargo runner，运行新的内核
@@ -212,7 +225,9 @@ ELF 头：
 
 我们在 `.cargo` 里面新建一个 `runner.sh`，对我们各种打包和运行QEMU操作进行封装。最后记得给脚本赋可执行权限，不然`cargo run`会报错的。
 
-```sh
+{% code expandable="true" lineNumbers="true" %}
+
+```bash
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -282,6 +297,8 @@ dd if=build/boot/kernel.bin of="$img" bs=512 conv=notrunc,sync seek="$kernel_lba
 exec qemu-system-x86_64 -m 512 -serial mon:stdio -vga std \
     -drive file="$img",format=raw,if=ide "$@"
 ```
+
+{% endcode %}
 
 最后在 `.cargo/config.toml` 中设置runner：
 

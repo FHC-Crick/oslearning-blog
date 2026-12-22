@@ -10,8 +10,9 @@
 
 为了实现它，我们在任务控制块结构里面增加一个 `ticks_to_delay` 字段：
 
-> [!warn] 
-> 注意 `stack_canary` 必须是最后一个字段，不然就不能检测内核栈溢出了。
+{% hint style="warning" %}
+注意 `stack_canary` 必须是最后一个字段，不然就不能检测内核栈溢出了。
+{% endhint %}
 
 ```rust
  #[repr(C)]
@@ -48,6 +49,8 @@ static TASK_DELAYED_QUEUE: spin::Mutex<Vec<TaskPtr>> = spin::Mutex::new(Vec::new
 - 为了防止没任务可运行的情况，如果没有就绪的任务，就转去执行空闲任务（我们待会就来实现它）。
 
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/task/sched.rs
 /// Block the current task for `ticks` timer ticks.
@@ -81,6 +84,8 @@ pub fn delay(ticks: u64) {
     unsafe { switch_context(&mut (*cur).context, &(*next).context, next) };
 }
 ```
+
+{% endcode %}
 
 ## 完善定时器中断
 
@@ -145,6 +150,8 @@ pub extern "x86-interrupt" fn on_timer_interrupt(_frame: InterruptStackFrame) {
 
 下面的代码初始化了空闲任务的TCB，然后依旧使用原子指针作为全局可变变量存放它。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 // src/task/idle.rs
 use core::{
@@ -172,7 +179,11 @@ pub fn init() {
 
 ```
 
+{% endcode %}
+
 有了空闲任务后，我们需要修改我们的 `yield_task` 任务调度逻辑，以便当没有就绪任务可调度的时候，转而去调度空闲任务。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/task/sched.rs
@@ -207,6 +218,8 @@ pub fn yield_now() {
     unsafe { switch_context(&mut (*cur).context, &(*next).context, next) };
 }
 ```
+
+{% endcode %}
 
 ## 试试阻塞延时
 

@@ -2,9 +2,11 @@
 
 有了用户态的独立可执行文件后，下一步：想个办法能够运行这些程序。
 
-> [!warning] 注意
-> 
-> 本章的代码编译可以跨平台，但是只能在Linux x86\_64上执行。
+{% hint style="warning" %}
+**注意**
+
+本章的代码编译可以跨平台，但是只能在Linux x86\_64上执行。
+{% endhint %}
 
 ## 位置无关可执行程序（PIE）
 
@@ -27,6 +29,8 @@
 为了解决GOT的加载问题，我们在 `lib.rs` 中增加一段跳板函数，它用于加载GOT表并跳转到真正的入口点 `_start`：
 
 又要写汇编了，还是请AI大人来吧（笑
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // Apply R_X86_64_RELATIVE relocs using the actual load address, then enter
@@ -61,6 +65,8 @@ _reloc_start:
 );
 ```
 
+{% endcode %}
+
 ### 创建链接器脚本
 
 为了能够生成真正的PIE程序，我们写个链接器脚本。它做了几件事：
@@ -69,7 +75,9 @@ _reloc_start:
 - 设置入口点为我们的跳板函数 `_reloc_start`；
 - 链接各种数据段（`.text`，`.data`，`.rodata`，`.bss` 以及GOT表等等）。
 
-```linker
+{% code title="linker.ld" expandable="true" lineNumbers="true" %}
+
+```c
 OUTPUT_FORMAT(elf64-x86-64)
 OUTPUT_ARCH(i386:x86-64)
 ENTRY(_reloc_start)
@@ -141,6 +149,8 @@ SECTIONS
 
 ```
 
+{% endcode %}
+
 
 
 ### 链接出PIE程序
@@ -174,6 +184,8 @@ rustflags = [
 - 从 `src/bin/*.rs` 中去读各个应用的文件名，`cargo build` 会在 `./target/x86_64-unknown-none/debug` 生成对应的ELF格式文件；
 - 将各个ELF用 `objcopy` 转为裸二进制；
 - 调用Python写的打包脚本 `pack_img.py` 生成最终应用映像 `userspace-apps.img`。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```makefile
 TARGET     := x86_64-unknown-none
@@ -216,6 +228,8 @@ clean:
 
 ```
 
+{% endcode %}
+
 `pack_img.py` 是一个Python写的打包器脚本，它将各个应用程序裸二进制打包到一个镜像文件中。为了更方便地加载应用程序，我们在映像的开头插入了一个映像头。现在的映像格式是这样：
 
 | Offset | Type  | Function           |
@@ -227,6 +241,8 @@ clean:
 | `0x19` | `u64` | 映像头：第1个程序的大小       |
 | ……     | ……    | ……                 |
 | `...`  | `...` | 代码区：这里存放各个程序的裸二进制。 |
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```python
 #!/usr/bin/env python3
@@ -269,6 +285,8 @@ if __name__ == "__main__":
 
 ```
 
+{% endcode %}
+
 ## Linux下的用户程序加载器
 
 我们现在有用户程序映像了。现在我们就来演示如何加载它！我们首先写一个简易的加载器看看！
@@ -289,6 +307,8 @@ if __name__ == "__main__":
 ```
 
 同时，我们在 `Cargo.toml` 中，把 `cargo run` 默认执行的程序指向应用加载器，这样我们就能方便地运行它：
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```toml
 [package]
@@ -324,6 +344,8 @@ bench = false
 # "segfault" and "fib" bin...
 ```
 
+{% endcode %}
+
 ### Rust映像加载器
 
 以下是映像加载器的主逻辑：`cargo run` 支持传一个数字参数 `0..n`，代表待运行的程序号。
@@ -332,6 +354,8 @@ bench = false
 - 获取映像路径并读取映像文件。如果文件读取失败，报错退出。
 - 然后解析映像头，找到程序的偏移量以及大小；
 - 将程序加载到内存，然后运行之。
+
+{% code expandable="true" lineNumbers="true" %}
 
 ```rust
 // src/main.rs
@@ -386,6 +410,8 @@ fn usage() -> ! {
 }
 ```
 
+{% endcode %}
+
 以下代码获取映像路径：
 
 ```rust
@@ -409,6 +435,8 @@ fn img_path() -> PathBuf {
 
 当有了映像文件以后，我们就可以按刚才的协议解析映像头部了：
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 fn parse_header(img: &[u8]) -> (u8, Vec<(u64, u64)>) {
     if img.is_empty() {
@@ -431,6 +459,8 @@ fn parse_header(img: &[u8]) -> (u8, Vec<(u64, u64)>) {
     (count, apps)
 }
 ```
+
+{% endcode %}
 
 ### 加载应用程序
 
@@ -472,6 +502,8 @@ unsafe extern "C" {
 - 使用 `std::mem::transmute` 强制转换我们的裸二进制区域 `mem` 为一个函数指针 `entry`。
 - 最后跳转到我们的应用。
 
+{% code expandable="true" lineNumbers="true" %}
+
 ```rust
 fn load_and_run(bytes: &[u8]) -> ! {
     let len = bytes.len();
@@ -501,11 +533,13 @@ fn load_and_run(bytes: &[u8]) -> ! {
 }
 ```
 
+{% endcode %}
+
 ## 试试应用加载器
 
 终于写完了！我们用一个shell指令批量运行它们看看：
 
-```sh
+```bash
 for i in $(seq 0 3); do
 	echo "===> Running app $i..."
 	cargo run $i
